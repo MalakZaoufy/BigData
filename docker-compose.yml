@@ -139,7 +139,26 @@ services:
     mem_limit: 512m
     networks:
       - cryptosentinel-net
-
+  binance-ingestor:
+    build:
+      context: ./services/binance_ingestor
+      dockerfile: Dockerfile
+    image: cryptosentinel-binance-ingestor:1.0
+    container_name: cs-binance-ingestor
+    profiles: ["core", "stream", "all"]
+    depends_on:
+      - kafka
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      BINANCE_SYMBOLS: ${BINANCE_SYMBOLS}
+      ORDERBOOK_THROTTLE_SEC: "1.0"
+    volumes:
+      - ./scripts:/app/scripts
+    restart: unless-stopped
+    mem_limit: 256m
+    networks:
+      - cryptosentinel-net
+      
   spark-master:
     build:
       context: ./docker/spark
