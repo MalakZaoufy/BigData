@@ -1,0 +1,23 @@
+# Secrets (NE JAMAIS COMMITER)
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Données locales volumineuses & logs
+data/
+logs/
+*.zip
+*.csv
+*.parquet
+great_expectations/uncommitted/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

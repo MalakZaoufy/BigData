@@ -1,0 +1,362 @@
+services:
+  # ==========================================================
+  # PROFIL CORE (Membre 1 — Socle indispensable à tout le monde)
+  # ==========================================================
+  postgres:
+    image: postgres:16-alpine
+    container_name: cs-postgres
+    profiles: ["core", "mlops", "viz", "governance", "all"]
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_MULTIPLE_DATABASES: ${POSTGRES_MULTIPLE_DATABASES}
+    command: >
+      postgres
+      -c wal_level=logical
+      -c max_replication_slots=10
+      -c max_wal_senders=10
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres/init-multiple-dbs.sh:/docker-entrypoint-initdb.d/init-multiple-dbs.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    mem_limit: 512m
+    networks:
+      - cryptosentinel-net
+
+  minio:
+    image: minio/minio:latest
+    container_name: cs-minio
+    profiles: ["core", "mlops", "all"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    mem_limit: 512m
+    networks:
+      - cryptosentinel-net
+
+  minio-init:
+    image: minio/minio:latest
+    container_name: cs-minio-init
+    profiles: ["core", "mlops", "all"]
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set local http://minio:9000 ${MINIO_ROOT_USER} ${MINIO_ROOT_PASSWORD};
+      mc mb --ignore-existing local/lakehouse;
+      mc mb --ignore-existing local/mlflow-artifacts;
+      echo 'Buckets lakehouse et mlflow-artifacts prêts.';
+      exit 0;
+      "
+    networks:
+      - cryptosentinel-net
+
+  kafka:
+    image: apache/kafka:3.8.0
+    container_name: cs-kafka
+    profiles: ["core", "all"]
+    ports:
+      - "29092:29092"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:29092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,EXTERNAL://localhost:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_LOG_RETENTION_HOURS: 24
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      CLUSTER_ID: ${KAFKA_CLUSTER_ID}
+    volumes:
+      - kafka_data:/tmp/kraft-combined-logs
+    mem_limit: 1g
+    networks:
+      - cryptosentinel-net
+
+  kafka-connect:
+    image: quay.io/debezium/connect:2.7.3.Final
+    container_name: cs-kafka-connect
+    profiles: ["core", "all"]
+    depends_on:
+      - kafka
+      - postgres
+    ports:
+      - "8083:8083"
+    environment:
+      BOOTSTRAP_SERVERS: kafka:9092
+      GROUP_ID: 1
+      CONFIG_STORAGE_TOPIC: connect_configs
+      OFFSET_STORAGE_TOPIC: connect_offsets
+      STATUS_STORAGE_TOPIC: connect_statuses
+      CONFIG_STORAGE_REPLICATION_FACTOR: 1
+      OFFSET_STORAGE_REPLICATION_FACTOR: 1
+      STATUS_STORAGE_REPLICATION_FACTOR: 1
+      KEY_CONVERTER: org.apache.kafka.connect.json.JsonConverter
+      VALUE_CONVERTER: org.apache.kafka.connect.json.JsonConverter
+      KEY_CONVERTER_SCHEMAS_ENABLE: "false"
+      VALUE_CONVERTER_SCHEMAS_ENABLE: "false"
+    mem_limit: 1g
+    networks:
+      - cryptosentinel-net
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: cs-kafka-ui
+    profiles: ["core", "all"]
+    depends_on:
+      - kafka
+      - kafka-connect
+    ports:
+      - "8085:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: cryptosentinel-local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+      KAFKA_CLUSTERS_0_KAFKACONNECT_0_NAME: debezium-connect
+      KAFKA_CLUSTERS_0_KAFKACONNECT_0_ADDRESS: http://kafka-connect:8083
+    mem_limit: 512m
+    networks:
+      - cryptosentinel-net
+
+  spark-master:
+    build:
+      context: ./docker/spark
+      dockerfile: Dockerfile
+    image: cryptosentinel-spark:3.5.3
+    container_name: cs-spark-master
+    profiles: ["core", "all"]
+    command: /opt/spark/bin/spark-class org.apache.spark.deploy.master.Master
+    environment:
+      SPARK_MASTER_HOST: spark-master
+      SPARK_MASTER_PORT: 7077
+      SPARK_MASTER_WEBUI_PORT: 8080
+      RGPD_SALT: ${RGPD_SALT}
+    ports:
+      - "7077:7077"
+      - "8081:8080"
+    volumes:
+      - ./src:/opt/spark-apps/src
+      - ./scripts:/opt/spark-apps/scripts
+      - ./great_expectations:/opt/spark-apps/great_expectations
+      - ./data:/opt/spark-apps/data
+    mem_limit: 1536m
+    networks:
+      - cryptosentinel-net
+
+  spark-worker:
+    build:
+      context: ./docker/spark
+      dockerfile: Dockerfile
+    image: cryptosentinel-spark:3.5.3
+    container_name: cs-spark-worker
+    profiles: ["core", "all"]
+    depends_on:
+      - spark-master
+    command: /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://spark-master:7077
+    environment:
+      SPARK_WORKER_CORES: 2
+      SPARK_WORKER_MEMORY: 2g
+      RGPD_SALT: ${RGPD_SALT}
+    volumes:
+      - ./src:/opt/spark-apps/src
+      - ./scripts:/opt/spark-apps/scripts
+      - ./great_expectations:/opt/spark-apps/great_expectations
+      - ./data:/opt/spark-apps/data
+    mem_limit: 2560m
+    networks:
+      - cryptosentinel-net
+
+  # ==========================================================
+  # PROFIL MLOPS (Membre 2 & Membre 3 : MLflow + Airflow)
+  # ==========================================================
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.16.2
+    container_name: cs-mlflow
+    profiles: ["mlops", "all"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    environment:
+      AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER}
+      AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD}
+      MLFLOW_S3_ENDPOINT_URL: ${MINIO_ENDPOINT}
+    command: >
+      /bin/sh -c "
+      pip install --no-cache-dir psycopg2-binary boto3 &&
+      mlflow server
+      --backend-store-uri postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/mlflow_db
+      --default-artifact-root s3://mlflow-artifacts/
+      --host 0.0.0.0 --port 5000
+      "
+    ports:
+      - "5000:5000"
+    mem_limit: 768m
+    networks:
+      - cryptosentinel-net
+
+  airflow:
+    image: apache/airflow:2.10.3-python3.11
+    container_name: cs-airflow
+    profiles: ["mlops", "all"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/airflow_db
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__WEBSERVER__SECRET_KEY: cryptosentinel_airflow_secret_2026
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./src:/opt/airflow/src
+      - ./scripts:/opt/airflow/scripts
+      - airflow_logs:/opt/airflow/logs
+    command: >
+      bash -c "
+      airflow db migrate &&
+      (airflow users create --username admin --password admin --firstname Admin --lastname CryptoSentinel --role Admin --email admin@cryptosentinel.local || true) &&
+      (airflow scheduler &) &&
+      exec airflow webserver
+      "
+    mem_limit: 1536m
+    networks:
+      - cryptosentinel-net
+
+  # ==========================================================
+  # PROFIL VIZ (Membre 3 : Superset + Grafana + Prometheus)
+  # ==========================================================
+  superset:
+    image: apache/superset:4.0.2
+    container_name: cs-superset
+    profiles: ["viz", "all"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SUPERSET_SECRET_KEY: cryptosentinel_superset_secret_2026
+    ports:
+      - "8088:8088"
+    volumes:
+      - superset_data:/app/superset_home
+      - ./dashboards/superset:/app/dashboards
+    command: >
+      /bin/sh -c "
+      superset db upgrade &&
+      (superset fab create-admin --username admin --firstname Admin --lastname CryptoSentinel --email admin@cryptosentinel.local --password admin || true) &&
+      superset init &&
+      /usr/bin/run-server.sh
+      "
+    mem_limit: 1536m
+    networks:
+      - cryptosentinel-net
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    container_name: cs-grafana
+    profiles: ["viz", "all"]
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./dashboards/grafana/provisioning:/etc/grafana/provisioning
+    mem_limit: 512m
+    networks:
+      - cryptosentinel-net
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    container_name: cs-prometheus
+    profiles: ["viz", "all"]
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    mem_limit: 384m
+    networks:
+      - cryptosentinel-net
+
+  # ==========================================================
+  # PROFIL GOVERNANCE (Membre 3 : Catalogue & Lineage Marquez)
+  # ==========================================================
+  marquez-api:
+    image: marquezproject/marquez:0.49.0
+    container_name: cs-marquez-api
+    profiles: ["governance", "all"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      MARQUEZ_PORT: 5001
+      MARQUEZ_ADMIN_PORT: 5002
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: marquez_db
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5001:5001"
+      - "5002:5002"
+    mem_limit: 512m
+    networks:
+      - cryptosentinel-net
+
+  marquez-web:
+    image: marquezproject/marquez-web:0.49.0
+    container_name: cs-marquez-web
+    profiles: ["governance", "all"]
+    depends_on:
+      - marquez-api
+    environment:
+      MARQUEZ_HOST: marquez-api
+      MARQUEZ_PORT: 5001
+    ports:
+      - "3001:3000"
+    mem_limit: 256m
+    networks:
+      - cryptosentinel-net
+
+networks:
+  cryptosentinel-net:
+    name: cryptosentinel-net
+    driver: bridge
+
+volumes:
+  postgres_data:
+  minio_data:
+  kafka_data:
+  airflow_logs:
+  superset_data:
+  grafana_data:
+  prometheus_data:
