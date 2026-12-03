@@ -132,7 +132,10 @@ def main():
 
     t0 = time.time()
     spark = (SparkSession.builder.appName("CryptoSentinel-Train-PumpDump")
-             .config("spark.sql.session.timeZone", "UTC").getOrCreate())
+             .config("spark.sql.session.timeZone", "UTC")
+             # defaultFS=s3a : MLflow qualifie dfs_tmpdir par rapport au FS par défaut ; sans cela "Wrong FS: s3a://..., expected file:///"
+             .config("spark.hadoop.fs.defaultFS", "s3a://lakehouse")
+             .config("spark.hadoop.fs.s3.impl", "org.apache.hadoop.fs.s3a.S3AFileSystem").getOrCreate())
     spark.sparkContext.setLogLevel("WARN")
     mlflow = ml_utils.setup_mlflow(EXPERIMENT)
     import mlflow.spark  # noqa: F401
@@ -200,7 +203,9 @@ def main():
             if "tp" in real:
                 ml_utils.log_confusion_matrix(mlflow, real["tn"], real["fp"], real["fn"], real["tp"])
             ml_utils.log_feature_importances(mlflow, fe.FEATURE_COLUMNS, best_clf.featureImportances.toArray())
-            mlflow.spark.log_model(best, "model")
+            # dfs_tmpdir OBLIGATOIRE en cluster : sans lui, Spark écrit les données du modèle dans /tmp du WORKER et seul
+            # _SUCCESS arrive dans MLflow (modèle inutilisable). Avec lui, tout passe par MinIO (visible de tous).
+            mlflow.spark.log_model(best, "model", dfs_tmpdir="s3a://lakehouse/tmp/mlflow_log")
             run_id = run.info.run_id
         results[name] = {"run_id": run_id, "cv_pr_auc": cv_pr, "views": views, "thr": thr, "fit_s": fit_s}
         pred.unpersist()

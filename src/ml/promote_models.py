@@ -31,14 +31,24 @@ def better(new, old, higher):
     return new > old if higher else new < old
 
 
+def has_model_data(client, run_id):
+    try:
+        names = [a.path for a in client.list_artifacts(run_id, "model/sparkml/metadata")]
+        return any(n.endswith("part-00000") for n in names)
+    except Exception:
+        return False
+
+
 def promote(client, t):
     exp = client.get_experiment_by_name(t["experiment"])
     if exp is None:
         print("[SKIP] expérience introuvable : %s" % t["experiment"])
         return
     order = "metrics.%s %s" % (t["metric"], "DESC" if t["higher"] else "ASC")
-    runs = client.search_runs([exp.experiment_id], filter_string="metrics.%s > -1e18" % t["metric"], order_by=[order],
-                              max_results=1)
+    candidates = client.search_runs([exp.experiment_id], filter_string="metrics.%s > -1e18" % t["metric"], order_by=[order],
+                                    max_results=20)
+    # Garde-fou : un modèle dont les données n'ont pas été uploadées (seulement des _SUCCESS) est inutilisable.
+    runs = [r for r in candidates if has_model_data(client, r.info.run_id)][:1]
     if not runs:
         print("[SKIP] aucun run avec la métrique %s dans %s" % (t["metric"], t["experiment"]))
         return
