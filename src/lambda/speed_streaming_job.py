@@ -73,6 +73,20 @@ def delta_exists(spark, path):
     return DeltaTable.isDeltaTable(spark, path)
 
 
+class Laps(object):
+    """Chronomètre par phase : le goulot d'un micro-batch se lit directement dans le log."""
+    def __init__(self):
+        self.t, self.d = time.time(), []
+
+    def lap(self, name):
+        now = time.time()
+        self.d.append("%s=%.1f" % (name, now - self.t))
+        self.t = now
+
+    def __str__(self):
+        return " ".join(self.d)
+
+
 # ----------------------------------------------------------------------------- parsing (contrat M1)
 def parse_trades(raw):
     d = raw.select(F.from_json(F.col("value").cast("string"), TRADES_JSON_SCHEMA).alias("d")).select("d.*")
@@ -140,9 +154,11 @@ class SpeedJob(object):
         if batch_df.rdd.isEmpty():
             return
         t0 = time.time()
+        L = Laps()
         spark, a = self.spark, self.args
         batch_df.cache()
         append(batch_df, P_TRADES_BUF)
+        L.lap('append')
         minutes = batch_df.select("symbol", minute_of("trade_time").alias("window_start")).distinct().cache()
         lo = minutes.agg(F.min("window_start")).first()[0]
 
@@ -150,7 +166,9 @@ class SpeedJob(object):
                .withColumn("window_start", minute_of("trade_time")).join(F.broadcast(minutes), ["symbol", "window_start"])
                .drop("window_start").dropDuplicates(["symbol", "trade_id"]))
         bars = fe.trades_to_bars_1m(buf).withColumn("computed_at", F.current_timestamp())
+        L.lap('bars_agg')
         upsert(spark, bars, P_BARS, ["symbol", "window_start"])
+        L.lap('bars_merge')
 
         hist = (spark.read.format("delta").load(P_BARS)
                 .filter(F.col("window_start") >= F.lit(lo) - F.expr("INTERVAL %d MINUTES" % HISTORY_MIN)).select(*fe.BAR_COLUMNS))
@@ -171,7 +189,10 @@ class SpeedJob(object):
         scored = (feats.join(pump, keys).join(vol, keys)
                   .withColumn("layer_source", F.lit("speed")).withColumn("computed_at", F.current_timestamp()))
         scored = scored.cache()
+        scored.count()
+        L.lap('features_score')
         upsert(spark, scored, P_WINDOWS, keys)
+        L.lap('windows_merge')
 
         # Alertes : modèle OU règle métier (volume anormal + pression acheteuse), enrichie du carnet.
         rule = (F.col("volume_zscore_30m") > 3) & (F.col("buy_pressure_ratio") > 0.7)
@@ -189,10 +210,12 @@ class SpeedJob(object):
             .select("alert_id", "symbol", "window_start", "pump_score", "predicted_vol_5m", "risk_level", "reason", "created_at", "updated_at")
         )
         n_alerts = alerts.count()
+        L.lap('alerts_count')
         if n_alerts:
             # created_at n'est jamais écrasé : un même (symbole, minute) peut s'aggraver d'un micro-batch à l'autre.
             upsert(spark, alerts, P_ALERTS, ["alert_id"], update_cols=["pump_score", "predicted_vol_5m", "risk_level", "reason", "updated_at"])
 
+        L.lap('alerts_merge')
         if not a.no_jdbc:
             try:
                 recent = (spark.read.format("delta").load(P_WINDOWS)
@@ -201,18 +224,19 @@ class SpeedJob(object):
                                   "buy_pressure_ratio", "realized_vol_15m", "avg_spread_bps", "avg_orderbook_imbalance",
                                   "pump_score", "predicted_vol_5m", "category", "market_session"))
                 jdbc_push(recent, "serving.latest_windows", self.url)
-                if n_alerts or self.batches == 0:
+                if delta_exists(spark, P_ALERTS) and (n_alerts or self.batches == 0):
                     jdbc_push(spark.read.format("delta").load(P_ALERTS).filter(F.col("window_start") >= F.current_timestamp() - F.expr("INTERVAL 24 HOURS")),
                               "serving.realtime_alerts", self.url)
             except Exception:
                 print("[SPEED][WARN] copie JDBC échouée (le flux continue) :\n" + traceback.format_exc(limit=2), flush=True)
 
+        L.lap('jdbc')
         self.batches += 1
         if self.batches % 30 == 0:   # rétention du tampon : 3 h
             for p, col in ((P_TRADES_BUF, "trade_time"), (P_BOOK_BUF, "event_time")):
                 DeltaTable.forPath(spark, p).delete("%s < current_timestamp() - INTERVAL 3 HOURS" % col)
-        print("[SPEED] batch %s : %d trades, %d fenêtres, %d alertes, %.1fs" % (
-            batch_id, batch_df.count(), scored.count(), n_alerts, time.time() - t0), flush=True)
+        print("[SPEED] batch %s : %d trades, %d alertes, %.1fs | %s" % (
+            batch_id, batch_df.count(), n_alerts, time.time() - t0, L), flush=True)
         scored.unpersist(); feats.unpersist(); minutes.unpersist(); batch_df.unpersist()
 
 
