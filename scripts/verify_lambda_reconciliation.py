@@ -64,12 +64,14 @@ if n == 0:
     ok = False
 else:
     cols = fe.FEATURE_COLUMNS + ["vwap", "close", "volume"]
-    diffs = common.select(*[F.max(F.abs(F.col("b.%s" % c) - F.col("s.%s" % c))).alias(c) for c in cols]).first().asDict()
+    # écart RELATIF (|a-b| / max(1,|a|)) : l'ordre des additions flottantes change le dernier chiffre des gros volumes (~1e10)
+    diffs = common.select(*[F.max(F.abs(F.col("b.%s" % c) - F.col("s.%s" % c)) / F.greatest(F.lit(1.0), F.abs(F.col("b.%s" % c)))).alias(c)
+                            for c in cols]).first().asDict()
     worst = 0.0
     for c in cols:
         d = diffs[c] if diffs[c] is not None else 0.0
         worst = max(worst, d)
-        print("    max|batch-speed| %-20s = %.3e" % (c, d))
+        print("    écart relatif max %-20s = %.3e" % (c, d))
     print("    écart maximal = %.3e  -> %s" % (worst, "OK" if worst <= TOL else "ECHEC"))
     ok &= worst <= TOL
 
