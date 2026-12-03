@@ -30,12 +30,14 @@ services:
       - cryptosentinel-net
 
   minio:
-    image: minio/minio:latest
+    build: ./docker/minio
+    image: cryptosentinel-minio:1.0
     container_name: cs-minio
     profiles: ["core", "mlops", "all"]
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      MC_HOST_local: http://localhost:9000
     command: server /data --console-address ":9001"
     ports:
       - "9000:9000"
@@ -52,7 +54,7 @@ services:
       - cryptosentinel-net
 
   minio-init:
-    image: minio/minio:latest
+    image: cryptosentinel-minio:1.0
     container_name: cs-minio-init
     profiles: ["core", "mlops", "all"]
     depends_on:
