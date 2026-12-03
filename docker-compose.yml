@@ -186,6 +186,8 @@ services:
       - ./scripts:/opt/spark-apps/scripts
       - ./great_expectations:/opt/spark-apps/great_expectations
       - ./data:/opt/spark-apps/data
+      - ./tests:/opt/spark-apps/tests
+      - ./sql:/opt/spark-apps/sql
     mem_limit: 1536m
     networks:
       - cryptosentinel-net
@@ -213,6 +215,8 @@ services:
       - ./scripts:/opt/spark-apps/scripts
       - ./great_expectations:/opt/spark-apps/great_expectations
       - ./data:/opt/spark-apps/data
+      - ./tests:/opt/spark-apps/tests
+      - ./sql:/opt/spark-apps/sql
     mem_limit: 2560m
     networks:
       - cryptosentinel-net
