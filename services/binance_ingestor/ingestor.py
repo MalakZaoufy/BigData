@@ -33,7 +33,7 @@ def create_producer() -> KafkaProducer:
                 bootstrap_servers=KAFKA_BOOTSTRAP,
                 key_serializer=lambda k: k.encode("utf-8"),
                 value_serializer=lambda v: json.dumps(v).encode("utf-8"),
-                acks="1",
+                acks=1,
                 linger_ms=20,
             )
             print(f"[INFO] Connecté à Kafka sur {KAFKA_BOOTSTRAP}", flush=True)
