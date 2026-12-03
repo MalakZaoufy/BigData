@@ -35,6 +35,7 @@ from pyspark.sql import DataFrame, SparkSession  # noqa: E402
 from pyspark.sql import functions as F  # noqa: E402
 
 from common import features_engine as fe  # noqa: E402
+from ml.registry_loader import load_registry_model  # noqa: E402
 from lakehouse.bronze_to_silver import ORDERBOOK_JSON_SCHEMA, TRADES_JSON_SCHEMA  # noqa: E402  (contrat de M1, réutilisé)
 
 GOLD = "s3a://lakehouse/gold"
@@ -103,27 +104,6 @@ def jdbc_props():
 def jdbc_push(df, table, url):
     # overwrite + truncate : la table et ses droits sont conservés, seules les lignes sont remplacées.
     df.write.mode("overwrite").option("truncate", "true").jdbc(url, table, properties=jdbc_props())
-
-
-def load_registry_model(spark, name, stage="Production"):
-    """Charge le modèle `stage` du Model Registry dans un cluster multi-conteneurs.
-
-    mlflow.spark.load_model télécharge dans un dossier LOCAL du driver, invisible de l'exécuteur (autre conteneur) :
-    on copie donc l'artefact sur MinIO (s3a) puis on le charge depuis là. Chemin versionné : nom_vN.
-    """
-    import mlflow
-    from mlflow.tracking import MlflowClient
-    from pyspark.ml import PipelineModel
-    mlflow.set_tracking_uri(os.getenv("MLFLOW_TRACKING_URI", "http://mlflow:5000"))
-    mv = MlflowClient().get_latest_versions(name, [stage])[0]
-    dst = "s3a://lakehouse/tmp/models/%s_v%s" % (name, mv.version)
-    jvm, conf = spark._jvm, spark._jsc.hadoopConfiguration()
-    dst_path = jvm.org.apache.hadoop.fs.Path(dst)
-    fs = dst_path.getFileSystem(conf)
-    if not fs.exists(dst_path):
-        local = mlflow.artifacts.download_artifacts(artifact_uri="models:/%s/%s" % (name, stage))
-        fs.copyFromLocalFile(False, True, jvm.org.apache.hadoop.fs.Path("file:" + os.path.join(local, "sparkml")), dst_path)
-    return PipelineModel.load(dst), mv.version
 
 
 # ----------------------------------------------------------------------------- job
