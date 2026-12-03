@@ -182,14 +182,16 @@ def _map_from_dict(col, mapping: dict, default=None):
     return expr.otherwise(F.lit(default)) if default is not None else expr
 
 
-def compute_features(df_bars: DataFrame) -> DataFrame:
+def compute_features(df_bars: DataFrame, series_col: str = "symbol") -> DataFrame:
     """Calcule les features à partir des bougies 1 min (klines Silver OU bougies issues de trades).
 
     Entrée : colonnes de BAR_COLUMNS (les colonnes supplémentaires sont conservées).
     Sortie : entrée + DERIVED_COLUMNS. Aucune donnée future n'est utilisée.
+    `series_col` : colonne qui identifie une série temporelle indépendante (par défaut le symbole).
+    Les épisodes synthétiques utilisent un identifiant d'épisode pour ne jamais se mélanger aux séries réelles.
     """
     df = df_bars.withColumn("ts", F.col("window_start").cast("long"))
-    w = Window.partitionBy("symbol").orderBy("ts")
+    w = Window.partitionBy(series_col).orderBy("ts")
 
     def lag_close(minutes: int):
         # Clôture exacte d'il y a `minutes` minutes (NULL si cette bougie n'existe pas).

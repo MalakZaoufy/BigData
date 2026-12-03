@@ -13,6 +13,6 @@ ARGS=("$@")
 [ ${#ARGS[@]} -eq 0 ] && ARGS=(/opt/spark-apps/tests)
 
 docker exec -w /opt/spark-apps \
-  -e PYTHONPATH="$LIB:/opt/spark-apps/src:/opt/spark/python:/opt/spark/python/lib/py4j-0.10.9.7-src.zip" \
+  -e PYTHONPATH="$LIB:/opt/spark-apps/tests:/opt/spark-apps/src:/opt/spark/python:/opt/spark/python/lib/py4j-0.10.9.7-src.zip" \
   -e PYSPARK_PYTHON=python3 \
   "$CONTAINER" python3 -m pytest -q -p no:cacheprovider "${ARGS[@]}"
