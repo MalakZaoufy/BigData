@@ -4,7 +4,7 @@ Règle : tout chiffre cité dans le rapport, les slides ou le readme figure ici 
 
 ## 1. Modèle pump & dump (expérience `cryptosentinel-pump-dump`)
 
-Version Production : `cryptosentinel_pump_dump` v1, run `1430bc7c85834c4b9aa5473b0c7914ea`, random_forest, commit `de70491`. Les runs v2 à v5 (même modèle, commits plus récents) donnent la même PR-AUC : l'entraînement est déterministe.
+Version Production : `cryptosentinel_pump_dump` v1, run `1430bc7c85834c4b9aa5473b0c7914ea`, random_forest, commit `de70491`. Les runs v2 à v5 (même modèle, commits plus récents) donnent la même PR-AUC : l'entraînement est déterministe. Le run Production a été évalué sur 192 930 fenêtres de test (`test_all_n`), les suivants sur 194 018 : le test s'est allongé avec les nouvelles données.
 
 | Chiffre | Valeur | Source exacte |
 |---|---|---|
@@ -19,6 +19,7 @@ Version Production : `cryptosentinel_pump_dump` v1, run `1430bc7c85834c4b9aa5473
 | F1, réels (RF) | 0,228571 | `test_real_f1` |
 | Précision / rappel, réels (RF) | 0,131148 / 0,888889 | `test_real_precision`, `test_real_recall` (9 positifs réels : 8 trouvés, 53 fausses alertes) |
 | Faux positifs réels (RF) | 53 sur 192 538 fenêtres réelles | `test_real_fp`, `test_real_n` |
+| Règle de base (z>3 et achats>0,7), test réel | précision 0, rappel 0, 2 369 alertes | log `train_pump_dump.txt` (« Règle de base ») |
 | Épisodes synthétiques | 160 générés, 206 fenêtres positives synthétiques pour 39 réelles (84,1 % de positifs synthétiques) | log `prepare_training_data.txt` |
 | Seuils du label | rendement +1,5 %, z-volume 3, baisse −1 %, horizon 15 min | log `prepare_training_data.txt` (`[INFO] seuils label`) |
 | Coupure train/test | 2026-10-13 00:00 UTC | logs `prepare_training_data.txt` et `build_gold_cube.txt` |
@@ -36,6 +37,8 @@ Version Production : `cryptosentinel_volatility` v1, run `856da0a7b9b34dd8a61a18
 | R² test, Production | 0,523470 | même run, `test_r2` |
 | RMSE test, rejeu du 2026-12-06 : naïve / linéaire / GBT / RF | 0,000645 / 0,000614 / 0,000611 / 0,000609 | log `train_volatility.txt` ; runs `de21964ff96949f7b1a805e1fb4a73bf` (linéaire), `efc7889c8b2b4a44b1aa5412bd14736e` (GBT), `76683dfe38b44b23ac18b39512c3e5c2` (RF) |
 | R² du rejeu (RF) | 0,516419 | run `76683dfe…`, `test_r2` |
+| R² de la persistance naïve (rejeu) | 0,456 | log `train_volatility.txt` ; le R² naïf du moment de la mise en Production n'est pas conservé : à confirmer |
+| RMSE de la régression linéaire, mise en Production | 0,000606 | run `facd364a…` (commit `305f030`, même expérience que la v1) |
 | RMSE par catégorie (RF, rejeu) | Large Cap 0,000332 ; Altcoin 0,000416 ; Memecoin 0,000822 | run `76683dfe…`, `test_rmse_*` |
 | Promotion | le RF du rejeu (0,000609) n'a pas battu la Production (0,000600) sur sa métrique enregistrée | log `promote_models.txt` ; limite de comparabilité : voir ci-dessus |
 

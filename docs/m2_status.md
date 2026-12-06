@@ -20,8 +20,8 @@ Captures de la démo : `docs/screenshots/01…07_*.png` (+ `.txt` bruts).
 |---|---|
 | Anti-pump, Random Forest (retenu) | PR-AUC 0,568 ; F1 0,538 (tout), 0,229 (réel) ; PR-AUC réelle 0,271, synthétique 0,605 |
 | Anti-pump, GBT | PR-AUC 0,493 ; F1 0,500 |
-| Règle de base z>3 & achats>0,7 | précision 0, rappel 0 (2 362 alertes) |
-| Volatilité, Random Forest (retenu) | RMSE 0,000600 ; MAE 0,000348 ; R² 0,523 (naïf : RMSE 0,000637, R² 0,464) |
+| Règle de base z>3 & achats>0,7 | précision 0, rappel 0 (2 369 alertes sur le test réel du rejeu du 2026-12-06 ; source : `docs/verification_logs/train_pump_dump.txt`) |
+| Volatilité, Random Forest (retenu) | RMSE 0,000600 ; MAE 0,000348 ; R² 0,523 (naïf : RMSE 0,000637 ; son R², non conservé par MLflow, est à confirmer ; rejeu du 2026-12-06 : naïf R² 0,456) |
 | Latence de l'alerte Rouge | **31 à 63 s** (4 mesures : 33 s et 31 s à la main sur `created_at`, 46 s par `scripts/verify_m2_chain.sh`) ; cible 30 s non atteinte |
 | Doublons dans `gold_market_unified` | **0** |
 | Jonction batch → speed | 1 min sur les 7 actifs |

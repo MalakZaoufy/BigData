@@ -7,8 +7,8 @@ Bronze → Silver (M1) → **Batch** (`gold_market_windows`, MERGE idempotent, w
 ## Résultats ML (MLflow http://localhost:5001, test chronologique après le 2026-10-13, embargo 15 min)
 | Modèle | Choisi | Résultat (test) | Référence |
 |---|---|---|---|
-| `cryptosentinel_pump_dump` v1 | Random Forest | PR-AUC globale 0,568 ; réelle 0,271 ; synthétique 0,605 ; rappel réel 0,78 à seuil 0,7, précision 0,21 (33 alertes) | règle de base z>3 & achats>0,7 : précision 0, rappel 0, 2 362 alertes |
-| `cryptosentinel_volatility` v1 | Random Forest | RMSE 0,000600, MAE 0,000348, R² 0,523 | naïf (vol 15 min) RMSE 0,000637, R² 0,464 ; régression linéaire 0,000606 |
+| `cryptosentinel_pump_dump` v1 | Random Forest | PR-AUC globale 0,568 ; réelle 0,271 ; synthétique 0,605 ; rappel réel 0,78 à seuil 0,7, précision 0,21 (33 alertes) | règle de base z>3 & achats>0,7 : précision 0, rappel 0, 2 369 alertes (rejeu du 2026-12-06) |
+| `cryptosentinel_volatility` v1 | Random Forest | RMSE 0,000600, MAE 0,000348, R² 0,523 | naïf (vol 15 min) RMSE 0,000637 ; régression linéaire RMSE 0,000606 (run `facd364a`) |
 
 ## Captures d'écran (dans l'ordre de la démo)
 Toutes issues de la stack réelle (session du 2026-12-06), sans donnée factice ni identifiant visible. Les sorties texte brutes sont dans `docs/screenshots/*.txt`.
