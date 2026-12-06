@@ -102,3 +102,10 @@ Ne pas utiliser `simulate_pump_dump.py` seul : prix de base figé et pump+dump d
 ## Tâche 5 – intégration M3 (document écrit)
 - `docs/m2_integration_m3.md` : 6 tâches Airflow avec commandes et durées mesurées, exemple de DAG (dans le doc uniquement), SQL de 6 graphiques Superset et 4 panneaux Grafana (testés sur Postgres), liste de lineage.
 - Non fait : mise à jour de `docs/data_contracts.md` (fichier partagé, accord de l'utilisateur requis) ; aucune émission OpenLineage dans les jobs.
+
+## Qualité (règles ajoutées) et tâche 6
+- Correctifs : synchro Postgres (`reWriteBatchedInserts`, connexions fermées, DDL idempotents, `cache`/`unpersist` ; 38,9/39,1 s -> 22,8/23,1 s), cube en un seul passage, bug `import os` de `registry_loader.py` trouvé par ruff.
+- `scripts/run_lint.sh` (ruff, sans erreur), 20 tests, `scripts/capture_verification_logs.sh` -> `docs/verification_logs/` (40 exécutions, toutes rc=0 ; deux lancements pour batch, cube, synchro, promotion : comptes identiques).
+- `docs/m2_metrics_source.md` : chaque chiffre avec sa source ; `scripts/check_doc_consistency.py` vérifie fichiers, tables et colonnes cités (0 erreur).
+- Tâche 6 : `docs/rapport/section3_architecture_lambda.md`, `section4_analytics_ml.md`, `section7_limites_perspectives.md`.
+- Constat à retenir pour la soutenance : test réel = 9 positifs seulement ; 84,1 % des positifs d'entraînement sont synthétiques ; latence 31 à 63 s.
