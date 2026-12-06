@@ -25,7 +25,7 @@ Rafraîchir les entrées : `bronze_stream_writer.py`, `bronze_to_silver.py` (M1,
 | 3 | `src/ml/train_pump_dump.py` (`docker exec -e GIT_COMMIT=$(git rev-parse --short HEAD) ...`) | ml_training_set → MLflow `cryptosentinel-pump-dump` | 124 s | 1 Go |
 | 4 | `src/ml/train_volatility.py` | idem → `cryptosentinel-volatility` | 184 s | 1 Go |
 | 5 | `src/ml/promote_models.py` (`docker exec cs-spark-master python3 ...`) | Registry → Production + alias `champion` si meilleur | 5 s | – |
-| 6 | `src/lambda/speed_streaming_job.py [--warmup-minutes 60 --trigger-seconds 10 --run-seconds N --no-jdbc]` | Kafka `binance.trades.raw`, `binance.orderbook.raw` → `gold_speed_bars/windows`, `gold_realtime_alerts`, Postgres `serving.*` | continu, micro-batch 8-12 s | driver 768 Mo + exec 1 Go |
+| 6 | `src/lambda/speed_streaming_job.py [--warmup-minutes 60 --trigger-seconds 10 --run-seconds N --no-jdbc]` | Kafka `binance.trades.raw`, `binance.orderbook.raw` → `gold_speed_bars/windows`, `gold_realtime_alerts`, Postgres `serving.*` | continu ; micro-batch 8-12 s lors des premiers essais, 13,6-23,7 s au rejeu du 2026-12-06 | driver 768 Mo + exec 1 Go |
 | 7 | `src/lambda/reconcile_gold_view.py` | batch + speed → `gold/gold_market_unified` | 27 s | 1 Go |
 | 8 | `scripts/verify_lambda_reconciliation.py` | contrôle (code retour 0/1) | 30 s | 1 Go |
 | 9 | `src/analytics/build_gold_cube.py` | unified + modèles Production → 3 dimensions + `gold_fact_market_windows` | 35 s | 1 Go |
@@ -40,7 +40,7 @@ docker cp scripts/simulate_pump_dump.py cs-binance-ingestor:/tmp/ ; docker cp sc
 docker exec cs-binance-ingestor python /tmp/demo_pump_dump.py --symbol PEPEUSDT --duration 100   # pump soutenu 50 s
 docker exec cs-postgres psql -U cryptosentinel -d analytics_db -c "select * from serving.realtime_alerts order by created_at desc limit 3"
 ```
-Mesuré : alerte `Rouge` (score 0,71, règle z-volume 4,5 et achats 89 %) **31 à 63 s** après le début du pump selon les essais (33 s, 31 s, 46 s ; source : `docs/m2_verification.md`), avec le job speed en régime stable.
+Mesuré : alerte `Rouge` (score 0,71, règle z-volume 4,5 et achats 89 %) **31 à 63 s** après le début du pump selon les essais (33 s, 31 s, 46 s, 63 s ; source : `docs/m2_verification.md`), avec le job speed en régime stable.
 Pourquoi `demo_pump_dump.py` : le simulateur de M1 a un prix de base figé (PEPE = 0,000021 vs 0,0000034 réel) et enchaîne pump + dump dans la même minute ; les bougies se referment au prix de départ, donc rien à détecter. `duration 16` ne déclenche pas d'alerte : c'est attendu et à expliquer.
 
 ## 3. Pièges rencontrés
