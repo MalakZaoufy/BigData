@@ -113,7 +113,9 @@ def threshold_table(pred):
 
 def rule_baseline(test):
     """Règle simple (z-score > 3 ET pression acheteuse > 0.7) : le modèle doit faire mieux pour se justifier."""
-    p = test.withColumn("prediction", ((F.col("volume_zscore_30m") > 3) & (F.col("buy_pressure_ratio") > 0.7)).cast("double"))
+    # Une feature nulle (barre sans volume) = règle non déclenchée : coalesce évite une prédiction NULL.
+    rule = F.coalesce((F.col("volume_zscore_30m") > 3) & (F.col("buy_pressure_ratio") > 0.7), F.lit(False))
+    p = test.withColumn("prediction", rule.cast("double"))
     c = {(int(r["label"]), int(r["prediction"])): r["count"] for r in p.groupBy("label", "prediction").count().collect()}
     tp, fp, fn = c.get((1, 1), 0), c.get((0, 1), 0), c.get((1, 0), 0)
     prec = tp / float(tp + fp) if tp + fp else 0.0

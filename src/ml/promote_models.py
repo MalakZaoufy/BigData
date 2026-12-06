@@ -45,8 +45,9 @@ def promote(client, t):
         print("[SKIP] expérience introuvable : %s" % t["experiment"])
         return
     order = "metrics.%s %s" % (t["metric"], "DESC" if t["higher"] else "ASC")
-    candidates = client.search_runs([exp.experiment_id], filter_string="metrics.%s > -1e18" % t["metric"], order_by=[order],
+    candidates = client.search_runs([exp.experiment_id], filter_string="attributes.status = 'FINISHED' and metrics.%s > -1e18" % t["metric"], order_by=[order],
                                     max_results=20)
+    # Seuls les runs TERMINÉS sont candidats : un run planté après le log du modèle ne doit jamais être promu.
     # Garde-fou : un modèle dont les données n'ont pas été uploadées (seulement des _SUCCESS) est inutilisable.
     runs = [r for r in candidates if has_model_data(client, r.info.run_id)][:1]
     if not runs:
