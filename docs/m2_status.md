@@ -93,3 +93,12 @@ Ne pas utiliser `simulate_pump_dump.py` seul : prix de base figé et pump+dump d
 - `--help` fonctionne pour les 12 scripts Spark/Python de M2, `demo_pump_dump.py` et `verify_m2_chain.sh`. Nouveaux arguments : `reconcile_gold_view.py`, `promote_models.py`, `run_olap_queries.py`, `sync_gold_to_postgres.py`, `verify_lambda_reconciliation.py`, `build_gold_cube.py --oos-from` (par défaut : début réel du split test, au lieu d'une date en dur).
 - Docstrings françaises sur toutes les fonctions et modules ; imports et constantes inutilisés supprimés ; aucun print de debug ni TODO.
 - Non-régression : tests 14/14 et chaîne complète `verify_m2_chain.sh` rejouée sur le code refactorisé, 17 étapes OK ; comptes Delta et Postgres identiques après rejeu (idempotence). Latence de cette exécution : **63 s** (voir ci-dessus : 31 à 63 s, cible 30 s non atteinte).
+
+## Tâche 4 – livraison Git (en attente de décision)
+- `gh` : compte ZAKii4 ; `MalakZaoufy/BigData` : `push: false` pour ce compte, d'où le 403 (pas un problème de token).
+- Branche `feat/m2-analytics-ml` : 31 commits d'avance sur `origin/malakzaoufy`, 36 sur `origin/main`. Fichiers M1 touchés : `docker-compose.yml`, `docker/*`, `services/binance_ingestor/ingestor.py`.
+- Description de PR : `docs/pr_m2_analytics_ml.md`. Option A (collaborateur) ou B (fork + PR) : choix de l'utilisateur, aucun push effectué.
+
+## Tâche 5 – intégration M3 (document écrit)
+- `docs/m2_integration_m3.md` : 6 tâches Airflow avec commandes et durées mesurées, exemple de DAG (dans le doc uniquement), SQL de 6 graphiques Superset et 4 panneaux Grafana (testés sur Postgres), liste de lineage.
+- Non fait : mise à jour de `docs/data_contracts.md` (fichier partagé, accord de l'utilisateur requis) ; aucune émission OpenLineage dans les jobs.
