@@ -20,7 +20,7 @@ FROM gold_fact_market_windows f
 JOIN gold_dim_asset a ON f.asset_key = a.asset_key
 JOIN gold_dim_time  t ON f.time_key  = t.time_key
 GROUP BY CUBE (a.category, t.market_session, t.day_name)
-ORDER BY g1, g2, g3, categorie, session, jour
+ORDER BY (g1 + g2 + g3) DESC, categorie, session, jour   -- total général puis sous-totaux d'abord, détail ensuite
 LIMIT 60;
 
 -- name: Q2 ROLLUP - hiérarchie catégorie > actif : volume, volatilité, alertes
