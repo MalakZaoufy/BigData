@@ -22,7 +22,7 @@ Captures de la démo : `docs/screenshots/01…07_*.png` (+ `.txt` bruts).
 | Anti-pump, GBT | PR-AUC 0,493 ; F1 0,500 |
 | Règle de base z>3 & achats>0,7 | précision 0, rappel 0 (2 362 alertes) |
 | Volatilité, Random Forest (retenu) | RMSE 0,000600 ; MAE 0,000348 ; R² 0,523 (naïf : RMSE 0,000637, R² 0,464) |
-| Latence de l'alerte Rouge | **~31 s** (mesurée deux fois : injection 16:09:16 → alerte 16:09:47 ; calcul manuel sur `created_at`) |
+| Latence de l'alerte Rouge | **31 à 46 s** (3 mesures : 33 s et 31 s à la main sur `created_at`, 46 s par `scripts/verify_m2_chain.sh`) ; cible 30 s non atteinte |
 | Doublons dans `gold_market_unified` | **0** |
 | Jonction batch → speed | 1 min sur les 7 actifs |
 | Écart de features batch/speed | 1,6e-14 (10 fenêtres communes) |
@@ -71,7 +71,7 @@ $SUB /opt/spark-apps/src/analytics/sync_gold_to_postgres.py
 Ne pas utiliser `simulate_pump_dump.py` seul : prix de base figé et pump+dump dans la même minute, aucune alerte (voir runbook §2).
 
 ## 4. Limites connues
-- **Latence ~31 s** pour une cible de 30 s : trigger de 10 s + micro-batch de 8-12 s sur 2 cœurs.
+- **Latence 31 à 46 s** pour une cible de 30 s : trigger de 10 s + micro-batch de 8-12 s (premiers essais) à 22-48 s (vérification du 2026-12-06) sur 2 cœurs ; cause du ralentissement non établie (voir `docs/m2_verification.md` §4).
 - **RAM du master : 1,5 Go** (limite du conteneur dans `docker-compose.yml`, fichier de M1). Avec un retard Kafka ou deux jobs Spark en parallèle, l'exécuteur est perdu (« Executor heartbeat timed out », `MetadataFetchFailedException`). Un seul job Spark à la fois ; Airflow, Kafka Connect, Kafka UI éteints pendant les mesures.
 - **Patch non appliqué et non vérifié** : `docs/patches/speed_reorder_unverified.patch` (écrit l'alerte dans Postgres avant le MERGE des fenêtres, trigger 5 s). Quatre tentatives de mesure ont été invalidées (rattrapage Kafka, machine chargée, warm-up de 10 min, exécuteur perdu) ; aucun gain n'est prouvé. À réessayer après avoir augmenté la mémoire du master, avec l'accord de M1. Application : `git apply docs/patches/speed_reorder_unverified.patch`.
 - **Précision réelle ≈ 0,2** : 4 épisodes réels seulement, complétés par des épisodes synthétiques. Scores d'avant le 2026-10-13 dans l'échantillon (utiliser `scored_out_of_sample`).

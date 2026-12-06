@@ -104,7 +104,7 @@ Limite connue : le MERGE réécrit toutes les lignes (pas de condition de change
 **Fait** : `speed_streaming_job.py` (Kafka → micro-batch 10 s → buffer de trades → réagrégation des minutes touchées → `compute_features` partagé → scoring des modèles Production chargés une fois → `gold_speed_bars/windows`, `gold_realtime_alerts`, copie JDBC `serving.*`). Chronomètre par phase dans le log.
 **Choix** : `foreachBatch` (fonctions de fenêtre non supportées en streaming structuré) ; buffer + recalcul des minutes touchées (idempotent, tolère le retard) ; ID d'alerte déterministe (sha2) pour éviter les doublons ; règle d'appoint (z>3, achats>0,7, return_5m>3 %) en plus du modèle pour le niveau Rouge. Alternative écartée : agrégation par fenêtre native (pas de features glissantes).
 **Problèmes** : modèles vides (voir ci-dessus) ; table d'alertes absente au premier micro-batch (copie JDBC gardée) ; le simulateur de M1 ne déclenche rien (prix de base périmé et pump+dump dans la même minute) → `scripts/demo_pump_dump.py` (prix de marché réel, pump soutenu 50 s).
-**Mesures** : micro-batch 8-12 s (append 0,2 ; agrégation 0,2 ; MERGE barres 1,6 ; features+score 3 ; MERGE fenêtres 2-3 ; JDBC 1 s). Alerte `Rouge` PEPEUSDT (score 0,71) **31 s** après le début du pump. RAM : worker ~0,3 Go au repos, exécuteur 1 Go.
+**Mesures** : micro-batch 8-12 s (append 0,2 ; agrégation 0,2 ; MERGE barres 1,6 ; features+score 3 ; MERGE fenêtres 2-3 ; JDBC 1 s). Alerte `Rouge` PEPEUSDT (score 0,71) **33 s** après l'injection (autres essais : 31 s et 46 s, voir `docs/m2_verification.md`). RAM : worker ~0,3 Go au repos, exécuteur 1 Go.
 
 ## Étape 6 : Réconciliation
 **Fait** : `reconcile_gold_view.py` (batch `< watermark` ∪ speed `>= watermark`, dédoublonnage priorité batch, table Delta `gold_market_unified`), `scripts/verify_lambda_reconciliation.py`.
@@ -141,9 +141,9 @@ Limite connue : le MERGE réécrit toutes les lignes (pas de condition de change
 - **Phrase** : « Le futur n'est utilisé que pour fabriquer l'étiquette, jamais comme variable, et le test est strictement postérieur à l'entraînement. »
 
 ## Étape 5 : Speed Layer
-- **Reformulation** : Kafka → micro-batch toutes les 10 s → mêmes features → score des modèles → alerte Vert/Orange/Rouge en base en ~31 s.
+- **Reformulation** : Kafka → micro-batch toutes les 10 s → mêmes features → score des modèles → alerte Vert/Orange/Rouge en base en 31 à 46 s (3 mesures : 33, 31, 46).
 - **Quiz** : (1) Pourquoi `foreachBatch` ? (2) Pourquoi recalculer les minutes touchées ? (3) Pourquoi le simulateur de M1 ne déclenchait-il rien ?
-- **Phrase** : « Le temps réel est borné par le trigger de 10 s et le micro-batch de ~10 s ; 31 s mesurés pour une cible de 30 s. »
+- **Phrase** : « Le temps réel est borné par le trigger de 10 s et le micro-batch de ~10 s ; 31 à 46 s mesurés (trois essais) pour une cible de 30 s. »
 
 ## Étape 6 : Réconciliation
 - **Reformulation** : la vue unifiée prend le batch avant le watermark et le speed après, sans doublon, avec priorité au batch.

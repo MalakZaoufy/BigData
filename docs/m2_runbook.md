@@ -40,7 +40,7 @@ docker cp scripts/simulate_pump_dump.py cs-binance-ingestor:/tmp/ ; docker cp sc
 docker exec cs-binance-ingestor python /tmp/demo_pump_dump.py --symbol PEPEUSDT --duration 100   # pump soutenu 50 s
 docker exec cs-postgres psql -U cryptosentinel -d analytics_db -c "select * from serving.realtime_alerts order by created_at desc limit 3"
 ```
-Mesuré : alerte `Rouge` (score 0,71, règle z-volume 4,5 et achats 89 %) **~31 s** après le début du pump, avec le job speed en régime stable.
+Mesuré : alerte `Rouge` (score 0,71, règle z-volume 4,5 et achats 89 %) **31 à 46 s** après le début du pump selon les essais (33 s, 31 s, 46 s ; source : `docs/m2_verification.md`), avec le job speed en régime stable.
 Pourquoi `demo_pump_dump.py` : le simulateur de M1 a un prix de base figé (PEPE = 0,000021 vs 0,0000034 réel) et enchaîne pump + dump dans la même minute ; les bougies se referment au prix de départ, donc rien à détecter. `duration 16` ne déclenche pas d'alerte : c'est attendu et à expliquer.
 
 ## 3. Pièges rencontrés
