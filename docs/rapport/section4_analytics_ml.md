@@ -23,9 +23,23 @@ erDiagram
         boolean is_alert
         boolean scored_out_of_sample
     }
-    gold_dim_asset { bigint asset_key string symbol string category string tier }
-    gold_dim_time { int time_key date full_date int hour string day_name string market_session }
-    gold_dim_risk_level { bigint risk_key string risk_label }
+    gold_dim_asset {
+        bigint asset_key
+        string symbol
+        string category
+        string tier
+    }
+    gold_dim_time {
+        int time_key
+        date full_date
+        int hour
+        string day_name
+        string market_session
+    }
+    gold_dim_risk_level {
+        bigint risk_key
+        string risk_label
+    }
 ```
 
 - **Actif** : 7 lignes (symbole, catégorie Large Cap / Altcoin / Memecoin, niveau de risque du segment).

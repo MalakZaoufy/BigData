@@ -1,6 +1,6 @@
 # Membre 2 : état et reprise (à lire après un /clear)
 
-Branche : `feat/m2-analytics-ml` (35 commits locaux, **non poussés** : 403 sur le dépôt de Malak). Détail : `docs/m2_runbook.md` (commandes et durées), `docs/data_contracts.md` §5 (colonnes Gold), `docs/m2_ml_lambda_readme.md` (captures, limites, notes rapport), `docs/m2_progress.md` (journal, quiz, phrases d'oral).
+Branche : `feat/m2-analytics-ml` (39 commits locaux, **non poussés** : 403 sur le dépôt de Malak). Détail : `docs/m2_runbook.md` (commandes et durées), `docs/data_contracts.md` §5 (colonnes Gold), `docs/m2_ml_lambda_readme.md` (captures, limites, notes rapport), `docs/m2_progress.md` (journal, quiz, phrases d'oral).
 
 ## 1. Ce qui est fait (7 étapes)
 | # | Étape | Script | Table / sortie Gold |
@@ -101,7 +101,7 @@ Ne pas utiliser `simulate_pump_dump.py` seul : prix de base figé et pump+dump d
 
 ## Tâche 5 – intégration M3 (document écrit)
 - `docs/m2_integration_m3.md` : 6 tâches Airflow avec commandes et durées mesurées, exemple de DAG (dans le doc uniquement), SQL de 6 graphiques Superset et 4 panneaux Grafana (testés sur Postgres), liste de lineage.
-- Non fait : mise à jour de `docs/data_contracts.md` (fichier partagé, accord de l'utilisateur requis) ; aucune émission OpenLineage dans les jobs.
+- `docs/data_contracts.md` : la section 5 Gold existe depuis le commit `34335bf` ; elle ne décrit pas encore `serving.latest_windows`, `serving.realtime_alerts`, la copie `analytics.*` ni `gold_speed_orderbook_1m` : à ajouter après accord de l'utilisateur (fichier partagé). Aucune émission OpenLineage dans les jobs.
 
 ## Qualité (règles ajoutées) et tâche 6
 - Correctifs : synchro Postgres (`reWriteBatchedInserts`, connexions fermées, DDL idempotents, `cache`/`unpersist` ; 38,9/39,1 s -> 22,8/23,1 s), cube en un seul passage, bug `import os` de `registry_loader.py` trouvé par ruff.
