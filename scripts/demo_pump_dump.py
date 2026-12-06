@@ -23,6 +23,7 @@ spec.loader.exec_module(sim)          # n'exécute pas le __main__ du simulateur
 
 
 def live_price(symbol):
+    """Dernier prix de marché Binance (API REST publique) d'un symbole."""
     url = "https://api.binance.com/api/v3/ticker/price?symbol=%s" % symbol
     with urllib.request.urlopen(url, timeout=10) as r:
         return float(json.loads(r.read())["price"])

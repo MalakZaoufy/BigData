@@ -1,14 +1,13 @@
 """Tests du labeling : le futur sert UNIQUEMENT au label, jamais aux features."""
 import os
 import sys
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 from pyspark.sql import SparkSession  # noqa: E402
-from pyspark.sql import functions as F  # noqa: E402
 
 from common import features_engine as fe  # noqa: E402
 from ml import labeling  # noqa: E402

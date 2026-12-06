@@ -11,6 +11,7 @@ Exécution :
       --driver-memory 512m --executor-memory 1g --total-executor-cores 2 /opt/spark-apps/scripts/verify_lambda_reconciliation.py
 Code de sortie 0 si tous les contrôles passent, 1 sinon.
 """
+import argparse
 import os
 import sys
 
@@ -19,12 +20,17 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from pyspark.sql import SparkSession  # noqa: E402
 from pyspark.sql import functions as F  # noqa: E402
 
+from common import config as cfg  # noqa: E402
 from common import features_engine as fe  # noqa: E402
 
-GOLD = "s3a://lakehouse/gold"
-MAX_GAP_MIN = 31          # densify comble <= 30 min : au-delà, un trou est une absence réelle de trades
-WARMUP_SKIP_MIN = 36
-TOL = 1e-6
+_ap = argparse.ArgumentParser(description="Contrôle la réconciliation Lambda : 0 doublon, continuité batch -> speed, écart de features.")
+_ap.add_argument("--gold", default=cfg.GOLD, help="racine Delta de la couche Gold")
+_ap.add_argument("--max-gap-min", type=int, default=31,
+                 help="trou maximal toléré à la jonction (densify comble <= 30 min ; au-delà, c'est une absence réelle de trades)")
+_ap.add_argument("--warmup-skip-min", type=int, default=36, help="minutes d'échauffement du speed ignorées dans la comparaison de features")
+_ap.add_argument("--tolerance", type=float, default=1e-6, help="écart relatif maximal accepté entre features batch et speed")
+_args = _ap.parse_args()
+GOLD, MAX_GAP_MIN, WARMUP_SKIP_MIN, TOL = _args.gold, _args.max_gap_min, _args.warmup_skip_min, _args.tolerance
 
 spark = SparkSession.builder.appName("verify-lambda-reconciliation").config("spark.sql.session.timeZone", "UTC").getOrCreate()
 spark.sparkContext.setLogLevel("ERROR")

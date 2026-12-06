@@ -27,14 +27,16 @@ from pyspark.sql import SparkSession  # noqa: E402
 from pyspark.sql import functions as F  # noqa: E402
 
 from common import features_engine as fe  # noqa: E402
+from common import config as cfg  # noqa: E402
 from ml import ml_utils  # noqa: E402
 
-TRAINING_SET = "s3a://lakehouse/gold/ml_training_set"
+TRAINING_SET = cfg.GOLD + "/ml_training_set"
 EXPERIMENT = "cryptosentinel-volatility"
 TARGET = "target_future_vol_5m"
 
 
 def metrics(pred, col="prediction"):
+    """RMSE, MAE et R² d'une prédiction de volatilité."""
     out = {}
     for m in ("rmse", "mae", "r2"):
         out[m] = RegressionEvaluator(labelCol=TARGET, predictionCol=col, metricName=m).evaluate(pred)
@@ -54,7 +56,7 @@ def main():
     spark = (SparkSession.builder.appName("CryptoSentinel-Train-Volatility")
              .config("spark.sql.session.timeZone", "UTC")
              # defaultFS=s3a : MLflow qualifie dfs_tmpdir par rapport au FS par défaut ; sans cela "Wrong FS: s3a://..., expected file:///"
-             .config("spark.hadoop.fs.defaultFS", "s3a://lakehouse")
+             .config("spark.hadoop.fs.defaultFS", cfg.LAKEHOUSE)
              .config("spark.hadoop.fs.s3.impl", "org.apache.hadoop.fs.s3a.S3AFileSystem").getOrCreate())
     spark.sparkContext.setLogLevel("WARN")
     mlflow = ml_utils.setup_mlflow(EXPERIMENT)
@@ -76,6 +78,7 @@ def main():
     data_version = ml_utils.delta_version(spark, TRAINING_SET)
 
     def pipe(est):
+        """Pipeline de régression : imputation médiane, assemblage, normalisation, puis l'estimateur `est`."""
         imp = [c + "_imp" for c in fe.FEATURE_COLUMNS]
         return Pipeline(stages=[
             Imputer(inputCols=fe.FEATURE_COLUMNS, outputCols=imp, strategy="median"),
@@ -137,7 +140,7 @@ def main():
                                                  name="feature_importances_vol.png")
             # dfs_tmpdir OBLIGATOIRE en cluster : sans lui, Spark écrit les données du modèle dans /tmp du WORKER et seul
             # _SUCCESS arrive dans MLflow (modèle inutilisable). Avec lui, tout passe par MinIO (visible de tous).
-            mlflow.spark.log_model(best, "model", dfs_tmpdir="s3a://lakehouse/tmp/mlflow_log")
+            mlflow.spark.log_model(best, "model", dfs_tmpdir=cfg.TMP + "/mlflow_log")
             rid = run.info.run_id
         results[name] = (m, rid, time.time() - t1, by_cat)
 

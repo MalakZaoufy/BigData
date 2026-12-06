@@ -4,18 +4,22 @@ Choix (à défendre) : JDBC vers Postgres plutôt qu'un Spark Thrift Server.
   + Thrift Server = un service JVM de plus en permanence (~1 Go de RAM sur 16 Go), un connecteur Hive pour Superset ;
   + Postgres tourne déjà, Superset sait s'y connecter nativement, les requêtes BI sont rapides (index) et ne mobilisent pas Spark ;
   - donnée dupliquée et rafraîchie par ce job (latence = fréquence du DAG), pas de requête ad hoc sur tout le Delta.
-Prérequis : bash scripts/init_analytics_db.sh
+Prérequis : bash scripts/init_analytics_db.sh ; variables POSTGRES_USER et POSTGRES_PASSWORD (jamais écrites dans le code).
 
   docker exec cs-spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 \
       --driver-memory 768m --executor-memory 1g --total-executor-cores 2 /opt/spark-apps/src/analytics/sync_gold_to_postgres.py
 """
+import argparse
 import os
+import sys
 import time
 
-from pyspark.sql import SparkSession
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
-GOLD = "s3a://lakehouse/gold"
-URL = "jdbc:postgresql://postgres:5432/analytics_db"
+from pyspark.sql import SparkSession  # noqa: E402
+
+from common import config as cfg  # noqa: E402
+
 TABLES = ["gold_dim_asset", "gold_dim_time", "gold_dim_risk_level", "gold_fact_market_windows"]
 INDEXES = [
     "CREATE INDEX IF NOT EXISTS ix_fact_asset ON analytics.gold_fact_market_windows (asset_key)",
@@ -26,24 +30,30 @@ INDEXES = [
 
 
 def main():
+    ap = argparse.ArgumentParser(description="Copie les tables de l'étoile Gold vers Postgres (schéma analytics) par JDBC.")
+    ap.add_argument("--gold", default=cfg.GOLD, help="racine Delta de la couche Gold")
+    ap.add_argument("--jdbc-url", default=cfg.ANALYTICS_JDBC_URL, help="URL JDBC de analytics_db (défaut : variable ANALYTICS_JDBC_URL)")
+    ap.add_argument("--tables", nargs="*", default=TABLES, help="sous-ensemble de tables à copier")
+    ap.add_argument("--no-index", action="store_true", help="ne pas créer les index sur la table de faits")
+    args = ap.parse_args()
+
     t0 = time.time()
     spark = SparkSession.builder.appName("CryptoSentinel-Sync-Postgres").config("spark.sql.session.timeZone", "UTC").getOrCreate()
     spark.sparkContext.setLogLevel("WARN")
-    props = {"user": os.environ["POSTGRES_USER"], "password": os.environ["POSTGRES_PASSWORD"], "driver": "org.postgresql.Driver",
-             "batchsize": "20000", "rewriteBatchedStatements": "true"}
-    for t in TABLES:
-        df = spark.read.format("delta").load("%s/%s" % (GOLD, t))
+    props = dict(cfg.jdbc_props(required=True), batchsize="20000", rewriteBatchedStatements="true")
+    for t in args.tables:
+        df = spark.read.format("delta").load("%s/%s" % (args.gold, t))
         n = df.count()
         # overwrite + truncate : conserve la table (et les index/droits) ; seules les lignes sont remplacées.
-        df.coalesce(2).write.mode("overwrite").option("truncate", "true").jdbc(URL, "analytics." + t, properties=props)
+        df.coalesce(2).write.mode("overwrite").option("truncate", "true").jdbc(args.jdbc_url, "analytics." + t, properties=props)
         print("[SYNC] analytics.%s : %d lignes" % (t, n), flush=True)
-    jvm = spark._jvm
-    conn = jvm.java.sql.DriverManager.getConnection(URL, props["user"], props["password"])
-    st = conn.createStatement()
-    for ddl in INDEXES:
-        st.execute(ddl)
-    conn.close()
-    print("[SYNC] index créés. [TIME] %.1f s" % (time.time() - t0))
+    if not args.no_index:
+        conn = spark._jvm.java.sql.DriverManager.getConnection(args.jdbc_url, props["user"], props["password"])
+        st = conn.createStatement()
+        for ddl in INDEXES:
+            st.execute(ddl)
+        conn.close()
+    print("[SYNC] terminé. [TIME] %.1f s" % (time.time() - t0))
     spark.stop()
 
 

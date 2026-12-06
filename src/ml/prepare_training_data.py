@@ -36,15 +36,15 @@ from pyspark.sql.types import (  # noqa: E402
 )
 
 from common import features_engine as fe  # noqa: E402
+from common import config as cfg  # noqa: E402
 from ml import labeling  # noqa: E402
 
-GOLD_WINDOWS = "s3a://lakehouse/gold/gold_market_windows"
-TRAINING_SET = "s3a://lakehouse/gold/ml_training_set"
+GOLD_WINDOWS = cfg.GOLD + "/gold_market_windows"
+TRAINING_SET = cfg.GOLD + "/ml_training_set"
 
 EPISODE_BARS = 90        # longueur d'un épisode synthétique (minutes)
 PUMP_START = 45          # indice de début du pump (45 min d'historique avant)
 KEEP_FROM = 43           # on garde l'épisode à partir de PUMP_START-2 (avant : doublon exact de données réelles)
-CATEGORY_AMPLITUDE = {"Memecoin": 1.0, "Altcoin": 0.8, "Large Cap": 0.6}
 
 EP_SCHEMA = StructType([
     StructField("episode_id", StringType()), StructField("series_id", StringType()),
@@ -123,6 +123,7 @@ def synthesize(rows, rng, with_dump):
 
 
 def build_synthetic(spark, gold, rng, split_ts, lo_ts, hi_ts, n_train, n_test, hard_ratio, thr):
+    """Construit les épisodes synthétiques de pump & dump à partir de segments réels de 90 minutes, puis recalcule les features."""
     starts = [("train",) + s for s in sample_episode_starts(rng, n_train, lo_ts, split_ts - 15 * 60)]
     starts += [("test",) + s for s in sample_episode_starts(rng, n_test, split_ts, hi_ts)]
     meta = []

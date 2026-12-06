@@ -3,6 +3,8 @@ import json
 import os
 import sys
 
+from common import config as cfg
+
 PLOT_LIB = os.getenv("ML_PLOT_LIB", "/opt/spark-apps/data/_pylib_plot")
 
 
@@ -60,6 +62,7 @@ def log_confusion_matrix(mlflow, tn, fp, fn, tp, name="confusion_matrix.png", ti
 
 
 def log_feature_importances(mlflow, names, values, name="feature_importances.png"):
+    """Journalise les importances de features (JSON, plus un graphique PNG si matplotlib est disponible) dans le run courant."""
     pairs = sorted(zip(names, [float(v) for v in values]), key=lambda x: x[1], reverse=True)
     mlflow.log_dict({k: v for k, v in pairs}, name.replace(".png", ".json"))
     plt = _matplotlib()
@@ -75,11 +78,13 @@ def log_feature_importances(mlflow, names, values, name="feature_importances.png
 
 
 def setup_mlflow(experiment):
+    """Configure l'URI de suivi MLflow et sélectionne l'expérience."""
     import mlflow
-    mlflow.set_tracking_uri(os.getenv("MLFLOW_TRACKING_URI", "http://mlflow:5000"))
+    mlflow.set_tracking_uri(cfg.MLFLOW_TRACKING_URI)
     mlflow.set_experiment(experiment)
     return mlflow
 
 
 def dumps(obj):
+    """Sérialise en JSON lisible (accents conservés, types inconnus convertis en texte)."""
     return json.dumps(obj, ensure_ascii=False, default=str)

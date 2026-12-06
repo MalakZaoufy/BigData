@@ -141,9 +141,9 @@ Limite connue : le MERGE réécrit toutes les lignes (pas de condition de change
 - **Phrase** : « Le futur n'est utilisé que pour fabriquer l'étiquette, jamais comme variable, et le test est strictement postérieur à l'entraînement. »
 
 ## Étape 5 : Speed Layer
-- **Reformulation** : Kafka → micro-batch toutes les 10 s → mêmes features → score des modèles → alerte Vert/Orange/Rouge en base en 31 à 46 s (3 mesures : 33, 31, 46).
+- **Reformulation** : Kafka → micro-batch toutes les 10 s → mêmes features → score des modèles → alerte Vert/Orange/Rouge en base en 31 à 63 s (4 mesures : 33, 31, 46).
 - **Quiz** : (1) Pourquoi `foreachBatch` ? (2) Pourquoi recalculer les minutes touchées ? (3) Pourquoi le simulateur de M1 ne déclenchait-il rien ?
-- **Phrase** : « Le temps réel est borné par le trigger de 10 s et le micro-batch de ~10 s ; 31 à 46 s mesurés (trois essais) pour une cible de 30 s. »
+- **Phrase** : « Le temps réel est borné par le trigger de 10 s et le micro-batch de ~10 s ; 31 à 63 s mesurés (trois essais) pour une cible de 30 s. »
 
 ## Étape 6 : Réconciliation
 - **Reformulation** : la vue unifiée prend le batch avant le watermark et le speed après, sans doublon, avec priorité au batch.

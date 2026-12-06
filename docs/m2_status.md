@@ -22,7 +22,7 @@ Captures de la démo : `docs/screenshots/01…07_*.png` (+ `.txt` bruts).
 | Anti-pump, GBT | PR-AUC 0,493 ; F1 0,500 |
 | Règle de base z>3 & achats>0,7 | précision 0, rappel 0 (2 362 alertes) |
 | Volatilité, Random Forest (retenu) | RMSE 0,000600 ; MAE 0,000348 ; R² 0,523 (naïf : RMSE 0,000637, R² 0,464) |
-| Latence de l'alerte Rouge | **31 à 46 s** (3 mesures : 33 s et 31 s à la main sur `created_at`, 46 s par `scripts/verify_m2_chain.sh`) ; cible 30 s non atteinte |
+| Latence de l'alerte Rouge | **31 à 63 s** (4 mesures : 33 s et 31 s à la main sur `created_at`, 46 s par `scripts/verify_m2_chain.sh`) ; cible 30 s non atteinte |
 | Doublons dans `gold_market_unified` | **0** |
 | Jonction batch → speed | 1 min sur les 7 actifs |
 | Écart de features batch/speed | 1,6e-14 (10 fenêtres communes) |
@@ -71,7 +71,7 @@ $SUB /opt/spark-apps/src/analytics/sync_gold_to_postgres.py
 Ne pas utiliser `simulate_pump_dump.py` seul : prix de base figé et pump+dump dans la même minute, aucune alerte (voir runbook §2).
 
 ## 4. Limites connues
-- **Latence 31 à 46 s** pour une cible de 30 s : trigger de 10 s + micro-batch de 8-12 s (premiers essais) à 22-48 s (vérification du 2026-12-06) sur 2 cœurs ; cause du ralentissement non établie (voir `docs/m2_verification.md` §4).
+- **Latence 31 à 63 s** pour une cible de 30 s : trigger de 10 s + micro-batch de 8-12 s (premiers essais) à 22-48 s (vérification du 2026-12-06) sur 2 cœurs ; cause du ralentissement non établie (voir `docs/m2_verification.md` §4).
 - **RAM du master : 1,5 Go** (limite du conteneur dans `docker-compose.yml`, fichier de M1). Avec un retard Kafka ou deux jobs Spark en parallèle, l'exécuteur est perdu (« Executor heartbeat timed out », `MetadataFetchFailedException`). Un seul job Spark à la fois ; Airflow, Kafka Connect, Kafka UI éteints pendant les mesures.
 - **Patch non appliqué et non vérifié** : `docs/patches/speed_reorder_unverified.patch` (écrit l'alerte dans Postgres avant le MERGE des fenêtres, trigger 5 s). Quatre tentatives de mesure ont été invalidées (rattrapage Kafka, machine chargée, warm-up de 10 min, exécuteur perdu) ; aucun gain n'est prouvé. À réessayer après avoir augmenté la mémoire du master, avec l'accord de M1. Application : `git apply docs/patches/speed_reorder_unverified.patch`.
 - **Précision réelle ≈ 0,2** : 4 épisodes réels seulement, complétés par des épisodes synthétiques. Scores d'avant le 2026-10-13 dans l'échantillon (utiliser `scored_out_of_sample`).
@@ -87,3 +87,9 @@ Ne pas utiliser `simulate_pump_dump.py` seul : prix de base figé et pump+dump d
   - schéma `analytics` (étoile, rafraîchi par `sync_gold_to_postgres.py`) : `gold_fact_market_windows`, `gold_dim_asset`, `gold_dim_time`, `gold_dim_risk_level` ;
   - schéma `serving` (temps réel, rafraîchi toutes les ~10 s par le job speed) : `latest_windows` (dernières 120 min : close, volume, vwap, return_1m/5m, volume_zscore_30m, buy_pressure_ratio, realized_vol_15m, avg_spread_bps, avg_orderbook_imbalance, pump_score, predicted_vol_5m, category, market_session) et `realtime_alerts` (24 h : alert_id, symbol, window_start, pump_score, predicted_vol_5m, risk_level Vert/Orange/Rouge, reason, created_at, updated_at).
 - Rapport et slides 7-9 (notes dans `docs/m2_ml_lambda_readme.md`), répétition de la démo avec l'ordre ci-dessus.
+
+## Tâche 3 – qualité du code (terminée)
+- Nouveau `src/common/config.py` : chemins S3A, URI MLflow, bootstrap Kafka, JDBC Postgres lus dans l'environnement avec valeurs par défaut (aucun secret).
+- `--help` fonctionne pour les 12 scripts Spark/Python de M2, `demo_pump_dump.py` et `verify_m2_chain.sh`. Nouveaux arguments : `reconcile_gold_view.py`, `promote_models.py`, `run_olap_queries.py`, `sync_gold_to_postgres.py`, `verify_lambda_reconciliation.py`, `build_gold_cube.py --oos-from` (par défaut : début réel du split test, au lieu d'une date en dur).
+- Docstrings françaises sur toutes les fonctions et modules ; imports et constantes inutilisés supprimés ; aucun print de debug ni TODO.
+- Non-régression : tests 14/14 et chaîne complète `verify_m2_chain.sh` rejouée sur le code refactorisé, 17 étapes OK ; comptes Delta et Postgres identiques après rejeu (idempotence). Latence de cette exécution : **63 s** (voir ci-dessus : 31 à 63 s, cible 30 s non atteinte).

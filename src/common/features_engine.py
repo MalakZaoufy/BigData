@@ -175,6 +175,7 @@ def densify_bars_1m(df_bars: DataFrame, max_gap_minutes: int = DEFAULT_MAX_GAP_M
 # 3) Features (identiques en Batch et en Speed)
 # --------------------------------------------------------------------------------------
 def _map_from_dict(col, mapping: dict, default=None):
+    """Colonne Spark équivalente à un dict clé -> valeur (CASE WHEN), `default` si aucune clé ne correspond."""
     expr = None
     for key, value in mapping.items():
         cond = col == F.lit(key)
@@ -195,6 +196,7 @@ def compute_features(df_bars: DataFrame, series_col: str = "symbol") -> DataFram
 
     def lag_close(minutes: int):
         # Clôture exacte d'il y a `minutes` minutes (NULL si cette bougie n'existe pas).
+        """Clôture exacte d'il y a `minutes` minutes (NULL si cette bougie n'existe pas)."""
         return F.first("close").over(w.rangeBetween(-minutes * 60, -minutes * 60))
 
     prev30 = w.rangeBetween(-LOOKBACK_MIN * 60, -60)      # 30 bougies strictement précédentes
@@ -211,6 +213,7 @@ def compute_features(df_bars: DataFrame, series_col: str = "symbol") -> DataFram
     )
 
     def simple_return(lag_col):
+        """Rendement close / close_passée - 1 ; NULL si la clôture passée est absente ou nulle."""
         return F.when(F.col(lag_col) > 0, F.col("close") / F.col(lag_col) - 1.0)
 
     df = (

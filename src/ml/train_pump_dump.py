@@ -29,15 +29,17 @@ from pyspark.sql import SparkSession  # noqa: E402
 from pyspark.sql import functions as F  # noqa: E402
 
 from common import features_engine as fe  # noqa: E402
+from common import config as cfg  # noqa: E402
 from ml import ml_utils  # noqa: E402
 
-TRAINING_SET = "s3a://lakehouse/gold/ml_training_set"
+TRAINING_SET = cfg.GOLD + "/ml_training_set"
 EXPERIMENT = "cryptosentinel-pump-dump"
 LABEL = "label_pump_dump"
 THRESHOLDS = [0.3, 0.5, 0.7, 0.9]
 
 
 def load_sets(spark, neg_frac, seed, n_folds):
+    """Charge `ml_training_set` et prépare train/test (négatifs sous-échantillonnés sur le train seulement, folds chronologiques)."""
     df = spark.read.format("delta").load(TRAINING_SET)
     for c in fe.FEATURE_COLUMNS:
         df = df.withColumn(c, F.col(c).cast("double"))
@@ -71,6 +73,7 @@ def load_sets(spark, neg_frac, seed, n_folds):
 
 
 def make_pipeline(clf):
+    """Pipeline MLlib : imputation médiane, assemblage, normalisation, puis le classifieur `clf`."""
     imputed = [c + "_imp" for c in fe.FEATURE_COLUMNS]
     return Pipeline(stages=[
         Imputer(inputCols=fe.FEATURE_COLUMNS, outputCols=imputed, strategy="median"),
@@ -136,7 +139,7 @@ def main():
     spark = (SparkSession.builder.appName("CryptoSentinel-Train-PumpDump")
              .config("spark.sql.session.timeZone", "UTC")
              # defaultFS=s3a : MLflow qualifie dfs_tmpdir par rapport au FS par défaut ; sans cela "Wrong FS: s3a://..., expected file:///"
-             .config("spark.hadoop.fs.defaultFS", "s3a://lakehouse")
+             .config("spark.hadoop.fs.defaultFS", cfg.LAKEHOUSE)
              .config("spark.hadoop.fs.s3.impl", "org.apache.hadoop.fs.s3a.S3AFileSystem").getOrCreate())
     spark.sparkContext.setLogLevel("WARN")
     mlflow = ml_utils.setup_mlflow(EXPERIMENT)
@@ -207,7 +210,7 @@ def main():
             ml_utils.log_feature_importances(mlflow, fe.FEATURE_COLUMNS, best_clf.featureImportances.toArray())
             # dfs_tmpdir OBLIGATOIRE en cluster : sans lui, Spark écrit les données du modèle dans /tmp du WORKER et seul
             # _SUCCESS arrive dans MLflow (modèle inutilisable). Avec lui, tout passe par MinIO (visible de tous).
-            mlflow.spark.log_model(best, "model", dfs_tmpdir="s3a://lakehouse/tmp/mlflow_log")
+            mlflow.spark.log_model(best, "model", dfs_tmpdir=cfg.TMP + "/mlflow_log")
             run_id = run.info.run_id
         results[name] = {"run_id": run_id, "cv_pr_auc": cv_pr, "views": views, "thr": thr, "fit_s": fit_s}
         pred.unpersist()

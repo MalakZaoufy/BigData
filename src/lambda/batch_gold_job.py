@@ -29,11 +29,12 @@ from pyspark.sql import DataFrame, SparkSession  # noqa: E402
 from pyspark.sql import functions as F  # noqa: E402
 
 from common import features_engine as fe  # noqa: E402
+from common import config as cfg  # noqa: E402
 
-SILVER_KLINES = "s3a://lakehouse/silver/historical_klines_1m"
-SILVER_TRADES = "s3a://lakehouse/silver/trades"
-GOLD_WINDOWS = "s3a://lakehouse/gold/gold_market_windows"
-GOLD_WATERMARK = "s3a://lakehouse/gold/_batch_watermark"
+SILVER_KLINES = cfg.SILVER + "/historical_klines_1m"
+SILVER_TRADES = cfg.SILVER + "/trades"
+GOLD_WINDOWS = cfg.GOLD + "/gold_market_windows"
+GOLD_WATERMARK = cfg.GOLD + "/_batch_watermark"
 MERGE_KEY = "t.symbol = s.symbol AND t.window_start = s.window_start"
 
 
@@ -66,6 +67,7 @@ def build_master_bars(spark: SparkSession, klines_path: str, trades_path: str) -
 
 
 def merge_into_gold(spark: SparkSession, df: DataFrame, path: str) -> None:
+    """Upsert idempotent (MERGE sur symbol, window_start) ; crée la table au premier appel."""
     if DeltaTable.isDeltaTable(spark, path):
         (
             DeltaTable.forPath(spark, path).alias("t")

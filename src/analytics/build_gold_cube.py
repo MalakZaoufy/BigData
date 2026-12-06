@@ -22,21 +22,22 @@ import time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 from pyspark.ml.functions import vector_to_array  # noqa: E402
-from pyspark.sql import SparkSession, Window  # noqa: E402
+from pyspark.sql import SparkSession  # noqa: E402
 from pyspark.sql import functions as F  # noqa: E402
 
+from common import config as cfg  # noqa: E402
 from common import features_engine as fe  # noqa: E402
 from ml.registry_loader import load_registry_model  # noqa: E402
 
-GOLD = "s3a://lakehouse/gold"
+GOLD = cfg.GOLD
 ALERT_THRESHOLD = 0.5
-OOS_FROM = "2026-10-13 00:00:00"      # coupure chronologique train/test (cf. prepare_training_data.py)
 RISK = [(1, "Normal"), (2, "Volatilité élevée"), (3, "Suspicion Pump & Dump")]
 TIER = {"Large Cap": "Tier 1 - Large Cap", "Altcoin": "Tier 2 - Altcoin", "Memecoin": "Tier 3 - Memecoin (risque élevé)"}
 DAYS = {1: "Dimanche", 2: "Lundi", 3: "Mardi", 4: "Mercredi", 5: "Jeudi", 6: "Vendredi", 7: "Samedi"}
 
 
 def build_dims(spark, hours_df):
+    """Construit les dimensions actif, temps (grain heure) et niveau de risque."""
     assets = spark.createDataFrame(
         [(i + 1, s, s.replace("USDT", ""), fe.SYMBOL_CATEGORY[s], TIER[fe.SYMBOL_CATEGORY[s]]) for i, s in enumerate(fe.SYMBOLS)],
         ["asset_key", "symbol", "base_asset", "category", "tier"])
@@ -56,15 +57,25 @@ def build_dims(spark, hours_df):
     return assets, time_dim, risk
 
 
+def oos_cutoff(spark, cli_value):
+    """Date de coupure train/test : valeur CLI, sinon première fenêtre réelle du split `test` (calculée par prepare_training_data)."""
+    if cli_value:
+        return cli_value
+    row = (spark.read.format("delta").load(GOLD + "/ml_training_set").filter("split = 'test' and not is_synthetic")
+           .agg(F.min("window_start")).first())
+    return str(row[0]) if row and row[0] else None
+
+
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(description="Construit l'étoile Gold (dimensions + faits) et score l'historique avec les modèles Production.")
     ap.add_argument("--source", default=GOLD + "/gold_market_unified")
+    ap.add_argument("--oos-from", help="date de coupure train/test (défaut : première fenêtre réelle du split test de ml_training_set)")
     ap.add_argument("--vol-quantile", type=float, default=0.95, help="seuil par actif de la « Volatilité élevée »")
     args = ap.parse_args()
     t0 = time.time()
     spark = (SparkSession.builder.appName("CryptoSentinel-Gold-Cube").config("spark.sql.session.timeZone", "UTC")
              .config("spark.sql.shuffle.partitions", "4")
-             .config("spark.hadoop.fs.defaultFS", "s3a://lakehouse")
+             .config("spark.hadoop.fs.defaultFS", cfg.LAKEHOUSE)
              .config("spark.hadoop.fs.s3.impl", "org.apache.hadoop.fs.s3a.S3AFileSystem").getOrCreate())
     spark.sparkContext.setLogLevel("WARN")
 
@@ -85,6 +96,9 @@ def main():
               .withColumn("pump_score", F.coalesce(F.col("pump_score"), F.col("_pump")))
               .withColumn("predicted_vol_5m", F.coalesce(F.col("predicted_vol_5m"), F.col("_vol"))).drop("_pump", "_vol"))
 
+    oos_from = oos_cutoff(spark, args.oos_from)
+    print("[CUBE] coupure hors échantillon : %s" % oos_from)
+
     # --- dimensions
     scored = scored.withColumn("hour_ts", F.date_trunc("hour", F.col("window_start")))
     assets, time_dim, risk = build_dims(spark, scored)
@@ -97,7 +111,7 @@ def main():
         .withColumn("time_key", F.date_format("hour_ts", "yyyyMMddHH").cast("int"))
         .withColumn("is_alert", (F.col("pump_score") >= ALERT_THRESHOLD) | rule)
         .withColumn("risk_key", F.when(F.col("is_alert"), 3).when(F.col("realized_vol_15m") > F.col("_vol_hi"), 2).otherwise(1))
-        .withColumn("scored_out_of_sample", F.col("window_start") >= F.lit(OOS_FROM).cast("timestamp"))
+        .withColumn("scored_out_of_sample", (F.col("window_start") >= F.lit(oos_from).cast("timestamp")) if oos_from else F.lit(False))
         .select("asset_key", "time_key", "risk_key", "window_start",
                 F.col("quote_asset_volume").alias("volume_usdt"), "vwap", "close", "return_5m",
                 F.col("realized_vol_15m").alias("realized_vol"), F.col("predicted_vol_5m").alias("predicted_vol"),

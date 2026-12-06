@@ -31,23 +31,23 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 
 from delta.tables import DeltaTable  # noqa: E402
 from pyspark.ml.functions import vector_to_array  # noqa: E402
-from pyspark.sql import DataFrame, SparkSession  # noqa: E402
+from pyspark.sql import SparkSession  # noqa: E402
 from pyspark.sql import functions as F  # noqa: E402
 
 from common import features_engine as fe  # noqa: E402
+from common import config as cfg  # noqa: E402
 from ml.registry_loader import load_registry_model  # noqa: E402
 from lakehouse.bronze_to_silver import ORDERBOOK_JSON_SCHEMA, TRADES_JSON_SCHEMA  # noqa: E402  (contrat de M1, réutilisé)
 
-GOLD = "s3a://lakehouse/gold"
+GOLD = cfg.GOLD
 P_TRADES_BUF = GOLD + "/speed_trades_buffer"
 P_BOOK_BUF = GOLD + "/speed_orderbook_buffer"
 P_BARS = GOLD + "/gold_speed_bars"
 P_BOOK_1M = GOLD + "/gold_speed_orderbook_1m"
 P_WINDOWS = GOLD + "/gold_speed_windows"
 P_ALERTS = GOLD + "/gold_realtime_alerts"
-CKPT = "s3a://lakehouse/checkpoints"
+CKPT = cfg.CHECKPOINTS
 HISTORY_MIN = 45
-BAR_COLS_X = fe.BAR_COLUMNS
 
 
 # ----------------------------------------------------------------------------- utilitaires Delta
@@ -62,14 +62,17 @@ def upsert(spark, df, path, keys, update_cols=None):
 
 
 def minute_of(ts_col):
+    """Troncature d'un timestamp à la minute (UTC)."""
     return F.timestamp_seconds(F.col(ts_col).cast("long") - (F.col(ts_col).cast("long") % 60))
 
 
 def append(df, path):
+    """Ajoute les lignes d'un DataFrame à une table Delta."""
     df.write.format("delta").mode("append").save(path)
 
 
 def delta_exists(spark, path):
+    """Vrai si `path` est une table Delta."""
     return DeltaTable.isDeltaTable(spark, path)
 
 
@@ -79,6 +82,7 @@ class Laps(object):
         self.t, self.d = time.time(), []
 
     def lap(self, name):
+        """Enregistre la durée écoulée depuis le dernier point sous le nom `name`."""
         now = time.time()
         self.d.append("%s=%.1f" % (name, now - self.t))
         self.t = now
@@ -89,6 +93,7 @@ class Laps(object):
 
 # ----------------------------------------------------------------------------- parsing (contrat M1)
 def parse_trades(raw):
+    """Décode le JSON Kafka des trades (contrat M1) en colonnes typées ; écarte symboles et valeurs invalides."""
     d = raw.select(F.from_json(F.col("value").cast("string"), TRADES_JSON_SCHEMA).alias("d")).select("d.*")
     return (
         d.filter(F.col("symbol").isin(fe.SYMBOLS) & (F.col("price") > 0) & (F.col("quantity") > 0) & F.col("trade_id").isNotNull())
@@ -99,6 +104,7 @@ def parse_trades(raw):
 
 
 def parse_book(raw):
+    """Décode les mises à jour du carnet (meilleurs bid/ask) et calcule le spread en bps et le déséquilibre."""
     d = raw.select(F.from_json(F.col("value").cast("string"), ORDERBOOK_JSON_SCHEMA).alias("d")).select("d.*")
     return (
         d.filter(F.col("symbol").isin(fe.SYMBOLS) & (F.col("best_bid_price") > 0) & (F.col("best_ask_price") >= F.col("best_bid_price")))
@@ -112,16 +118,19 @@ def parse_book(raw):
 
 # ----------------------------------------------------------------------------- Postgres (Grafana)
 def jdbc_props():
-    return {"user": os.getenv("POSTGRES_USER", ""), "password": os.getenv("POSTGRES_PASSWORD", ""), "driver": "org.postgresql.Driver"}
+    """Propriétés JDBC Postgres (identifiants lus dans l'environnement)."""
+    return cfg.jdbc_props()
 
 
 def jdbc_push(df, table, url):
     # overwrite + truncate : la table et ses droits sont conservés, seules les lignes sont remplacées.
+    """Copie un DataFrame dans Postgres (truncate + insert : la table et ses droits sont conservés)."""
     df.write.mode("overwrite").option("truncate", "true").jdbc(url, table, properties=jdbc_props())
 
 
 # ----------------------------------------------------------------------------- job
 class SpeedJob(object):
+    """Micro-batchs du Speed Layer : trades -> bougies -> features -> score -> alertes -> Postgres."""
     def __init__(self, spark, args):
         self.spark, self.args = spark, args
         self.batches = 0
@@ -131,10 +140,11 @@ class SpeedJob(object):
         self.vol_model, v2 = load_registry_model(spark, "cryptosentinel_volatility")
         print("[SPEED] modèles Production : pump_dump v%s, volatility v%s" % (v1, v2), flush=True)
         print("[SPEED] modèles Production chargés en %.1fs" % (time.time() - t), flush=True)
-        self.url = "jdbc:postgresql://postgres:5432/analytics_db"
+        self.url = cfg.ANALYTICS_JDBC_URL
 
     # -- carnet d'ordres : minute -> moyennes
     def process_book(self, batch_df, batch_id):
+        """Agrège le carnet d'ordres par minute (spread moyen, déséquilibre) dans gold_speed_orderbook_1m."""
         if batch_df.rdd.isEmpty():
             return
         spark = self.spark
@@ -151,6 +161,7 @@ class SpeedJob(object):
 
     # -- trades : bougies -> features -> score -> alertes
     def process_trades(self, batch_df, batch_id):
+        """Micro-batch des trades : réagrège les minutes touchées, calcule features et scores, écrit alertes et fenêtres."""
         if batch_df.rdd.isEmpty():
             return
         t0 = time.time()
@@ -241,9 +252,10 @@ class SpeedJob(object):
 
 
 def kafka_stream(spark, topic, args):
+    """Flux Kafka d'un topic, rejoué depuis `warmup-minutes` (ignoré si un checkpoint existe)."""
     start_ms = int((time.time() - args.warmup_minutes * 60) * 1000)
     return (spark.readStream.format("kafka")
-            .option("kafka.bootstrap.servers", os.getenv("KAFKA_BOOTSTRAP_SERVERS", "kafka:9092"))
+            .option("kafka.bootstrap.servers", cfg.KAFKA_BOOTSTRAP_SERVERS)
             .option("subscribe", topic).option("startingTimestamp", str(start_ms))   # ignoré si un checkpoint existe
             .option("maxOffsetsPerTrigger", args.max_offsets).option("failOnDataLoss", "false").load())
 

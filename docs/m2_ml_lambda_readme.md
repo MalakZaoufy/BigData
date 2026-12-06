@@ -31,7 +31,7 @@ Toutes issues de la stack réelle (session du 2026-12-06), sans donnée factice 
 ### 04 : alerte Rouge sur un pump simulé (temps réel)
 ![Alerte Rouge](screenshots/04_alerte_rouge_pump_dump.png)
 *Injection de `demo_pump_dump.py` sur PEPEUSDT à 16:09:16 UTC ; alerte `Rouge` (pump_score 0,99, z-volume 10, achats 89 %) créée en base à 16:09:47, soit 31 s (deux autres mesures : 33 s et 46 s, voir `docs/m2_verification.md`).*
-**Prouve** : la chaîne Kafka → features → modèle → Postgres fonctionne de bout en bout. Le délai est calculé à la main (heure d'injection contre `created_at`) ; il est proche de la cible de 30 s sans l'atteindre, et varie de 31 à 46 s selon la charge.
+**Prouve** : la chaîne Kafka → features → modèle → Postgres fonctionne de bout en bout. Le délai est calculé à la main (heure d'injection contre `created_at`) ; il est proche de la cible de 30 s sans l'atteindre, et varie de 31 à 63 s selon la charge.
 
 ### 05 : réconciliation Lambda
 ![Vérification de la réconciliation](screenshots/05_reconciliation_verify.png)
@@ -51,7 +51,7 @@ Toutes issues de la stack réelle (session du 2026-12-06), sans donnée factice 
 ## Limites à assumer (honnêteté devant le jury)
 - Seulement ~4 épisodes de pump réels sur la période : les labels sont calibrés (+1,5 %, z>3, drawdown < -1 %, 15 min) et complétés par des épisodes **synthétiques** ; la PR-AUC réelle (0,27) est bien plus faible que la synthétique (0,61). Le détecteur est un prototype, précision réelle ~0,2.
 - Les scores du cube sur l'historique d'avant le 2026-10-13 sont **dans l'échantillon** : seule la colonne `scored_out_of_sample` est citable.
-- Détection à la minute : un pump suivi d'un dump dans la même minute se compense dans la bougie (invisible). Latence mesurée de 31 à 46 s selon les essais (cible 30 s non atteinte), dominée par le trigger de 10 s et des micro-batchs de 8 à 48 s sur 2 cœurs.
+- Détection à la minute : un pump suivi d'un dump dans la même minute se compense dans la bougie (invisible). Latence mesurée de 31 à 63 s selon les essais (cible 30 s non atteinte), dominée par le trigger de 10 s et des micro-batchs de 8 à 48 s sur 2 cœurs.
 - Le warm-up du speed est limité par la rétention Kafka ; la réconciliation suppose un batch récent.
 - Données de marché 24/7 : la « session » est UTC, pas des heures de bourse.
 

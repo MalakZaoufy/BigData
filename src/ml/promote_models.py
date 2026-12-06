@@ -10,6 +10,7 @@ Règle : le meilleur run de l'expérience devient une nouvelle version du modèl
 Exécution :
   docker exec cs-spark-master python3 /opt/spark-apps/src/ml/promote_models.py
 """
+import argparse
 import os
 import sys
 import warnings
@@ -20,6 +21,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import mlflow  # noqa: E402
 from mlflow.tracking import MlflowClient  # noqa: E402
 
+from common import config as cfg  # noqa: E402
+
 TARGETS = [
     {"experiment": "cryptosentinel-pump-dump", "model": "cryptosentinel_pump_dump", "metric": "pr_auc", "higher": True},
     {"experiment": "cryptosentinel-volatility", "model": "cryptosentinel_volatility", "metric": "rmse", "higher": False},
@@ -28,10 +31,12 @@ ALIAS = "champion"
 
 
 def better(new, old, higher):
+    """Vrai si `new` est strictement meilleur que `old` (selon le sens de la métrique)."""
     return new > old if higher else new < old
 
 
 def has_model_data(client, run_id):
+    """Vrai si les données du modèle Spark ont bien été envoyées (et pas seulement des fichiers _SUCCESS)."""
     try:
         names = [a.path for a in client.list_artifacts(run_id, "model/sparkml/metadata")]
         return any(n.endswith("part-00000") for n in names)
@@ -40,6 +45,7 @@ def has_model_data(client, run_id):
 
 
 def promote(client, t):
+    """Enregistre le meilleur run terminé et le promeut en Production s'il bat la version actuelle."""
     exp = client.get_experiment_by_name(t["experiment"])
     if exp is None:
         print("[SKIP] expérience introuvable : %s" % t["experiment"])
@@ -94,10 +100,15 @@ def promote(client, t):
 
 
 def main():
-    mlflow.set_tracking_uri(os.getenv("MLFLOW_TRACKING_URI", "http://mlflow:5000"))
+    ap = argparse.ArgumentParser(description="Enregistre le meilleur run de chaque expérience et le promeut en Production s'il bat l'actuel.")
+    ap.add_argument("--tracking-uri", default=cfg.MLFLOW_TRACKING_URI, help="serveur MLflow (défaut : variable MLFLOW_TRACKING_URI)")
+    ap.add_argument("--only", choices=[t["model"] for t in TARGETS], help="ne traiter qu'un modèle")
+    args = ap.parse_args()
+    mlflow.set_tracking_uri(args.tracking_uri)
     client = MlflowClient()
     for t in TARGETS:
-        promote(client, t)
+        if args.only is None or args.only == t["model"]:
+            promote(client, t)
 
 
 if __name__ == "__main__":
