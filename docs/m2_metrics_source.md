@@ -63,7 +63,7 @@ Version Production : `cryptosentinel_volatility` v1, run `856da0a7b9b34dd8a61a18
 | Postgres après synchro | 930 485 faits, 0 doublon, 4 index ; identique après le 2e lancement | log `sync_gold_to_postgres.txt` |
 | Temps de synchro avant correction JDBC | 38,9 s et 39,1 s (930 485 faits) | `data/_verif2/13_sync_postgres.log` et `16_sync_rerun.log` (non versionnés) ; résumé dans `docs/verification_logs/chain_etapes.tsv` (41 s et 42 s de durée totale) |
 | Temps de synchro après correction JDBC | 22,8 s et 23,1 s | log `sync_gold_to_postgres.txt` |
-| Tests / lint | 20 tests passent ; `ruff check` sans erreur | logs `pytest.txt`, `lint.txt` |
+| Tests / lint | 20 tests au moment de la capture (30 ensuite, avec la surveillance) ; `ruff check` sans erreur | logs `pytest.txt`, `lint.txt` |
 
 Les valeurs plus anciennes qui subsistent dans `m2_progress.md`, `m2_status.md`, `m2_ml_lambda_readme.md` (927 360 ; 927 374 ; 928 637 faits et 11 649 alertes ; 930 233 faits et 11 668 alertes) sont des états antérieurs de la couche Gold, relevés à la date de chaque capture. Pourquoi les comptes ont évolué entre ces dates : à confirmer (probablement les nouvelles fenêtres du Speed Layer et du Silver ; non vérifié ligne à ligne).
 
@@ -91,6 +91,19 @@ Les valeurs plus anciennes qui subsistent dans `m2_progress.md`, `m2_status.md`,
 
 Remarque : le log `speed_streaming_job.txt` contient un avertissement « copie JDBC échouée » avec `InterruptedException` à la fin du rejeu : c'est l'arrêt du job (`--run-seconds 150`) pendant un micro-batch en cours, pas une erreur en régime ; cohérent avec le moment de l'arrêt mais non reproduit isolément.
 
-## 7. Autres chiffres de la chaîne complète
+## 7. Surveillance (relevés du 2026-12-06)
+
+| Chiffre | Valeur | Source exacte |
+|---|---|---|
+| Contrôles par relevé | 26 (17 OK, 2 WARN, 7 CRIT) | log `monitor_pipeline.txt` (« état global ») |
+| Délai de détection p95 (alertes en direct, 24 h) | 118 s (p50 56 s, 14 alertes en direct, 11 rejouées exclues) | log `monitor_pipeline.txt` ; avant filtre des rejeux : 2 470 s (relevé d'essai, non conservé) |
+| Retard du batch | 80,5 h (watermark 2026-12-03 14:58) | log `monitor_pipeline.txt` |
+| PSI maximal | 2,70 (`realized_vol_15m`) ; return_15m 0,65 ; return_5m 0,54 ; return_1m 0,36 ; vwap_deviation 0,30 | log `monitor_pipeline.txt` |
+| Volatilité médiane de BTC : train / batch 30 nov-3 déc / speed 24 h | 3,2e-4 / 19,9e-4 / 13,6e-4 | log `psi_diagnostic.txt` |
+| Référence de dérive | 79 classes, 8 features, identique après reconstruction | log `monitor_pipeline.txt` (« état Postgres ») |
+| Lignes de `serving.latest_windows` après arrêt du job (copie atomique) | 562 (0 avant correction) | log `speed_streaming_job_atomic_refresh.txt` |
+| Tests | 30 passent (dont 10 de surveillance) | `scripts/run_tests.sh` |
+
+## 8. Autres chiffres de la chaîne complète
 
 Durées des 17 étapes de `scripts/verify_m2_chain.sh` : `docs/verification_logs/chain_etapes.tsv`.

@@ -19,6 +19,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from pyspark.sql import SparkSession  # noqa: E402
 
 from common import config as cfg  # noqa: E402
+from common.jdbc_utils import execute_ddl  # noqa: E402
 
 TABLES = ["gold_dim_asset", "gold_dim_time", "gold_dim_risk_level", "gold_fact_market_windows"]
 SCHEMA_DDL = "CREATE SCHEMA IF NOT EXISTS analytics"
@@ -28,20 +29,6 @@ INDEXES = [
     "CREATE INDEX IF NOT EXISTS ix_fact_risk ON analytics.gold_fact_market_windows (risk_key)",
     "CREATE INDEX IF NOT EXISTS ix_fact_window ON analytics.gold_fact_market_windows (window_start)",
 ]
-
-
-def execute_ddl(spark, url, props, statements):
-    """Exécute des DDL idempotents (IF NOT EXISTS) sur Postgres ; la connexion est toujours fermée."""
-    conn = spark._jvm.java.sql.DriverManager.getConnection(url, props["user"], props["password"])
-    try:
-        st = conn.createStatement()
-        try:
-            for ddl in statements:
-                st.execute(ddl)
-        finally:
-            st.close()
-    finally:
-        conn.close()
 
 
 def main():

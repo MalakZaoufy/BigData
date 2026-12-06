@@ -5,7 +5,8 @@
 - `src/lambda/` : Batch Layer (`batch_gold_job.py`), Speed Layer (`speed_streaming_job.py`, foreachBatch), réconciliation (`reconcile_gold_view.py`).
 - `src/ml/` : étiquetage sans fuite, jeu d'entraînement, GBT/RandomForest (pump & dump), régression de volatilité, MLflow Registry et promotion automatique.
 - `src/analytics/` + `sql/analytics_cube_queries.sql` : étoile Gold, 6 requêtes OLAP (CUBE, ROLLUP, GROUPING SETS), synchro vers Postgres (`analytics.*`).
-- `scripts/` : vérification de bout en bout (`verify_m2_chain.sh`), contrôle de réconciliation, démo pump & dump. `tests/` : 14 tests.
+- `src/observability/` : surveillance (fraîcheur, délai d'alerte, retard du batch, PSI, âge des modèles) écrite dans `serving.monitoring_*` ; voir `docs/m2_surveillance.md`.
+- `scripts/` : vérification de bout en bout (`verify_m2_chain.sh`), contrôle de réconciliation, démo pump & dump. `tests/` : 30 tests.
 - `docs/` : runbook, vérification indépendante, contrats de données (§5 Gold), captures.
 
 ## Lancer

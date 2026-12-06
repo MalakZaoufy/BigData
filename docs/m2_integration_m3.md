@@ -153,6 +153,10 @@ Les jobs M2 n'émettent pas encore d'événements OpenLineage (non fait, hors p�
 
 (Topics Kafka : `binance.trades.raw` et `binance.orderbook.raw`, contrat M1 dans `docs/data_contracts.md`.)
 
+## 4 bis. Surveillance
+
+`docs/m2_surveillance.md` : job `monitor_pipeline.py` (tâche Airflow `monitor_m2_pipeline`, exemple fourni), tables `serving.monitoring_metrics`, `serving.monitoring_latest` et `serving.monitoring_reference`, et quatre requêtes Grafana prêtes (état global, contrôles à traiter, délai de détection, PSI par feature).
+
 ## 5. Points d'attention
 - Variables d'environnement lues par M2 : `POSTGRES_USER`, `POSTGRES_PASSWORD`, `MLFLOW_TRACKING_URI` (défaut `http://mlflow:5000`), `KAFKA_BOOTSTRAP_SERVERS`, `GOLD_PATH`, `ANALYTICS_JDBC_URL` ; liste complète dans `src/common/config.py`.
 - Le port MLflow côté hôte est 5001 (5000 dans le réseau Docker).

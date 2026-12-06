@@ -35,6 +35,7 @@ from pyspark.sql import SparkSession  # noqa: E402
 from pyspark.sql import functions as F  # noqa: E402
 
 from common import features_engine as fe  # noqa: E402
+from common.jdbc_utils import execute_ddl, execute_transaction  # noqa: E402
 from common import config as cfg  # noqa: E402
 from ml.registry_loader import load_registry_model  # noqa: E402
 from lakehouse.bronze_to_silver import ORDERBOOK_JSON_SCHEMA, TRADES_JSON_SCHEMA  # noqa: E402  (contrat de M1, réutilisé)
@@ -125,7 +126,12 @@ def jdbc_props():
 def jdbc_push(df, table, url):
     # overwrite + truncate : la table et ses droits sont conservés, seules les lignes sont remplacées.
     """Copie un DataFrame dans Postgres (truncate + insert : la table et ses droits sont conservés)."""
-    df.write.mode("overwrite").option("truncate", "true").jdbc(url, table, properties=jdbc_props())
+    # Rafraîchissement atomique : écriture dans une table tampon, puis remplacement en UNE transaction. Les lecteurs (Grafana)
+    # voient l'ancien contenu jusqu'au commit ; un arrêt du job en cours de copie ne vide plus la table.
+    props, stg, cols = jdbc_props(), table + "_stg", ", ".join(df.columns)
+    execute_ddl(df.sparkSession, url, props, ["CREATE TABLE IF NOT EXISTS %s (LIKE %s INCLUDING DEFAULTS)" % (stg, table)])
+    df.write.mode("overwrite").option("truncate", "true").jdbc(url, stg, properties=props)
+    execute_transaction(df.sparkSession, url, props, ["DELETE FROM %s" % table, "INSERT INTO %s (%s) SELECT %s FROM %s" % (table, cols, cols, stg)])
 
 
 # ----------------------------------------------------------------------------- job

@@ -43,6 +43,12 @@ docker exec cs-postgres psql -U cryptosentinel -d analytics_db -c "select * from
 Mesuré : alerte `Rouge` (score 0,71, règle z-volume 4,5 et achats 89 %) **31 à 63 s** après le début du pump selon les essais (33 s, 31 s, 46 s, 63 s ; source : `docs/m2_verification.md`), avec le job speed en régime stable.
 Pourquoi `demo_pump_dump.py` : le simulateur de M1 a un prix de base figé (PEPE = 0,000021 vs 0,0000034 réel) et enchaîne pump + dump dans la même minute ; les bougies se referment au prix de départ, donc rien à détecter. `duration 16` ne déclenche pas d'alerte : c'est attendu et à expliquer.
 
+## 2 bis. Surveillance
+```bash
+docker exec cs-spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 --driver-memory 768m --executor-memory 1g --total-executor-cores 2 /opt/spark-apps/src/observability/monitor_pipeline.py   # ~25 s ; ne pas lancer pendant un autre job Spark
+```
+Détail, seuils et résultats : `docs/m2_surveillance.md`.
+
 ## 3. Pièges rencontrés
 - **MLflow en cluster** : `mlflow.spark.log_model(..., dfs_tmpdir="s3a://lakehouse/tmp/mlflow_log")` et `spark.hadoop.fs.defaultFS=s3a://lakehouse` sont obligatoires, sinon seuls des fichiers `_SUCCESS` sont stockés (données dans le /tmp du worker) et le chargement échoue avec « RDD is empty ». `promote_models.py` refuse un modèle sans données.
 - **Chargement des modèles** : `src/ml/registry_loader.py` copie l'artefact sur MinIO puis `PipelineModel.load` (chemin versionné par run).

@@ -10,7 +10,7 @@ Rôle : couche Gold, architecture Lambda (batch, speed, réconciliation), machin
 | Batch, Speed, réconciliation | `src/lambda/` | 507 |
 | ML (étiquetage, entraînement, Registry, promotion) | `src/ml/` | 939 |
 | Étoile Gold, OLAP, synchro Postgres | `src/analytics/`, `sql/analytics_cube_queries.sql` | 280 + 107 |
-| Tests (20) | `tests/` | 459 |
+| Tests (30) | `tests/` | 459 |
 | Scripts de vérification, démo, lint | `scripts/` | 554 |
 | Documentation, rapport, soutenance, logs | `docs/` | 2 332 |
 | Infrastructure utile à M2 (à relire par M1) | `docker-compose.yml`, `docker/`, `services/binance_ingestor/ingestor.py` | +46 / −7 |

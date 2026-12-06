@@ -67,6 +67,8 @@ Constat : le travail de construction (étapes 0 à 7) est daté du 2026-12-03 ; 
 
 **Étape 6 : documentation et captures.** Fichiers : `docs/m2_runbook.md`, `m2_ml_lambda_readme.md`, `data_contracts.md` §5, `docs/screenshots/`. Résultat : 7 captures prises avec Playwright sur la stack réelle (problèmes : sélecteurs MinIO et MLflow ; la page de comparaison MLflow plante sur l'expérience de volatilité, d'où la page d'un run).
 
+**Étape 8 : surveillance (ajoutée le 2026-12-06).** Objectif : savoir quand le pipeline se dégrade. Fichiers : `src/observability/`, `src/common/jdbc_utils.py`, `docs/m2_surveillance.md`. Choix : relevés écrits dans Postgres lus par Grafana, sans service supplémentaire (alternative écartée : Prometheus et exporteurs, plus de RAM et fichiers de M3) ; PSI pour la dérive. Constats : `serving.latest_windows` vide après un arrêt du job (corrigé par un remplacement atomique en transaction), délais d'alerte faussés par les rejeux (filtrés), batch en retard de 80 h, dérive forte des features de cause non établie. Limite : un relevé utilise Spark et ne peut pas tourner pendant un autre job.
+
 **Étape 7 : vérification indépendante et qualité.** Fichiers : `scripts/verify_m2_chain.sh`, `scripts/check_gold_counts.py`, `docs/m2_verification.md`, `docs/verification_logs/`. Résultats : 17 étapes sur 17 OK, idempotence prouvée, 20 tests, lint propre. Corrections : latence annoncée d'abord à 31 s puis corrigée en intervalle (la première mesure d'alerte « après 1 s » venait d'une ancienne alerte rejouée, artefact écarté) ; synchro Postgres 39 s → 23 s avec `reWriteBatchedInserts` ; import manquant dans `registry_loader.py` trouvé par le lint.
 
 ## 4. Résultats chiffrés
@@ -123,6 +125,11 @@ Voir `docs/rapport/section7_limites_perspectives.md` : latence 31 à 63 s, 8 Go 
 | `docs/m2_verification.md` | Rapport de vérification indépendante. |
 | `docs/m2_ml_lambda_readme.md` | Section ML/Lambda avec captures légendées. |
 | `docs/m2_metrics_source.md` | Chaque chiffre cité avec sa source. |
+| `src/observability/monitor_pipeline.py`, `checks.py` | Surveillance : 26 contrôles par relevé, enregistrés dans `serving.monitoring_*`. |
+| `src/common/jdbc_utils.py` | DDL idempotents et transactions JDBC (rafraîchissement atomique de `serving.*`). |
+| `tests/test_observability.py` | 10 tests de surveillance. |
+| `scripts/capture_monitoring_logs.sh` | Rejoue la surveillance deux fois et sauvegarde la preuve. |
+| `docs/m2_surveillance.md` | Surveillance : contrôles, seuils, requêtes Grafana, constats. |
 | `docs/m2_integration_m3.md` | Guide Airflow, Superset, Grafana, lineage pour M3. |
 | `docs/pr_m2_analytics_ml.md`, `docs/pr_m1_infra.md` | Descriptions de PR (M2 ; correctifs d'infrastructure). |
 | `docs/data_contracts.md` | Contrat de données, section 5 Gold (commit `34335bf`). |

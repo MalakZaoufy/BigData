@@ -24,7 +24,7 @@ Les valeurs chiffrées renvoient à `docs/m2_metrics_source.md`.
 
 **Taux d'alertes.** Dans le cube, 1,25 % des fenêtres sont en alerte (11 672 sur 930 485), très au-delà du nombre de pumps réels : l'indicateur mélange la règle simple et le modèle. Il convient comme signal de surveillance, pas comme décompte d'événements confirmés.
 
-**Pas de lineage ni d'orchestration dans M2.** Les jobs n'émettent pas d'événements OpenLineage et ne sont pas encore planifiés ; le câblage Airflow, Superset et Grafana est décrit dans `docs/m2_integration_m3.md` et revient à M3.
+**Surveillance non câblée, lineage et orchestration absents.** La surveillance écrit dans Postgres mais n'est pas encore affichée ni planifiée. Les jobs n'émettent pas d'événements OpenLineage et ne sont pas encore planifiés ; le câblage Airflow, Superset et Grafana est décrit dans `docs/m2_integration_m3.md` et revient à M3.
 
 ## 7.2 Perspectives
 
@@ -33,5 +33,5 @@ Les valeurs chiffrées renvoient à `docs/m2_metrics_source.md`.
 3. **Plus d'historique.** Étendre à un an ou plus, y compris des périodes de forte volatilité, et accumuler le carnet d'ordres en direct pour pouvoir l'intégrer aux modèles.
 4. **Labels plus solides.** Confronter nos épisodes à des cas publiquement documentés ou à une annotation manuelle, et remplacer une partie des synthétiques par des événements réels.
 5. **Validation à origine glissante** (walk-forward) et réévaluation du champion sur le même test avant promotion.
-6. **Surveillance de dérive.** Suivre la distribution des features et du score en production (écart par rapport à l'entraînement), déclencher un réentraînement quand elle change ; ajouter des alertes sur la latence.
+6. **Surveillance.** Un premier niveau existe (`docs/m2_surveillance.md` : fraîcheur, délai d'alerte, retard du batch, doublons, PSI par feature, âge des modèles, enregistrés dans Postgres). Il reste à le brancher sur Grafana et Airflow (M3), à l'exécuter en continu sans bloquer Spark (version sans Spark, ou cœur réservé), à surveiller aussi la distribution du score du modèle et à déclencher un réentraînement quand la dérive persiste. Le premier relevé signale une dérive forte des features (PSI maximal 2,70) dont la cause n'est pas établie (régime de marché ou écart entre bougies historiques et barres issues des trades).
 7. **Lineage et orchestration.** Émettre des événements OpenLineage depuis les jobs et planifier la chaîne dans Airflow.

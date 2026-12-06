@@ -109,3 +109,8 @@ Ne pas utiliser `simulate_pump_dump.py` seul : prix de base figé et pump+dump d
 - `docs/m2_metrics_source.md` : chaque chiffre avec sa source ; `scripts/check_doc_consistency.py` vérifie fichiers, tables et colonnes cités (0 erreur).
 - Tâche 6 : `docs/rapport/section3_architecture_lambda.md`, `section4_analytics_ml.md`, `section7_limites_perspectives.md`.
 - Constat à retenir pour la soutenance : test réel = 9 positifs seulement ; 84,1 % des positifs d'entraînement sont synthétiques ; latence 31 à 63 s.
+
+## Surveillance (ajoutée)
+- `src/observability/` + `docs/m2_surveillance.md` : 26 contrôles par relevé dans `serving.monitoring_metrics` (vue `serving.monitoring_latest`). Premier relevé : 17 OK, 2 WARN, 7 CRIT (batch en retard de 80 h ; dérive forte des features, cause non établie).
+- Défaut corrigé grâce à la surveillance : `serving.latest_windows` vidée par un arrêt du job ; rafraîchissement désormais atomique (`jdbc_utils.execute_transaction`).
+- 30 tests, lint propre. Reste : câblage Grafana/Airflow par M3 ; surveillance sans Spark pour tourner en continu.

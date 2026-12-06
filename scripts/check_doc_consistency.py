@@ -48,7 +48,7 @@ def mlflow_metric_names():
 
 # noms proposés dans docs/m2_integration_m3.md (tâches Airflow) et fonctions MLflow citées : n'existent pas dans le code M2 par construction
 PROPOSED = {"reconcile_lambda_gold", "build_analytics_cube", "train_pump_dump_model", "train_volatility_model", "evaluate_and_promote_mlflow",
-            "refresh_serving_tables", "load_model", "spark_pool", "batch_gold", "prepare_training_data"}
+            "refresh_serving_tables", "monitor_m2_pipeline", "row_number", "load_model", "spark_pool", "batch_gold", "prepare_training_data"}
 
 
 def repo_words():
