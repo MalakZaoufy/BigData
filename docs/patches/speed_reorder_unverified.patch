@@ -1,0 +1,49 @@
+diff --git a/src/lambda/speed_streaming_job.py b/src/lambda/speed_streaming_job.py
+index 55868a8..d5f4824 100644
+--- a/src/lambda/speed_streaming_job.py
++++ b/src/lambda/speed_streaming_job.py
+@@ -191,9 +191,6 @@ class SpeedJob(object):
+         scored = scored.cache()
+         scored.count()
+         L.lap('features_score')
+-        upsert(spark, scored, P_WINDOWS, keys)
+-        L.lap('windows_merge')
+-
+         # Alertes : modèle OU règle métier (volume anormal + pression acheteuse), enrichie du carnet.
+         rule = (F.col("volume_zscore_30m") > 3) & (F.col("buy_pressure_ratio") > 0.7)
+         model_hit = F.col("pump_score") >= a.alert_threshold
+@@ -216,6 +213,16 @@ class SpeedJob(object):
+             upsert(spark, alerts, P_ALERTS, ["alert_id"], update_cols=["pump_score", "predicted_vol_5m", "risk_level", "reason", "updated_at"])
+ 
+         L.lap('alerts_merge')
++        # Chemin critique : l'alerte part vers Postgres AVANT le MERGE des fenêtres (non nécessaire pour la déclencher).
++        if not a.no_jdbc and n_alerts and delta_exists(spark, P_ALERTS):
++            try:
++                jdbc_push(spark.read.format("delta").load(P_ALERTS).filter(F.col("window_start") >= F.current_timestamp() - F.expr("INTERVAL 24 HOURS")),
++                          "serving.realtime_alerts", self.url)
++            except Exception:
++                print("[SPEED][WARN] copie JDBC des alertes échouée (le flux continue) :\n" + traceback.format_exc(limit=2), flush=True)
++        L.lap('alerts_jdbc')
++        upsert(spark, scored, P_WINDOWS, keys)
++        L.lap('windows_merge')
+         if not a.no_jdbc:
+             try:
+                 recent = (spark.read.format("delta").load(P_WINDOWS)
+@@ -224,7 +231,7 @@ class SpeedJob(object):
+                                   "buy_pressure_ratio", "realized_vol_15m", "avg_spread_bps", "avg_orderbook_imbalance",
+                                   "pump_score", "predicted_vol_5m", "category", "market_session"))
+                 jdbc_push(recent, "serving.latest_windows", self.url)
+-                if delta_exists(spark, P_ALERTS) and (n_alerts or self.batches == 0):
++                if self.batches == 0 and delta_exists(spark, P_ALERTS) and not n_alerts:
+                     jdbc_push(spark.read.format("delta").load(P_ALERTS).filter(F.col("window_start") >= F.current_timestamp() - F.expr("INTERVAL 24 HOURS")),
+                               "serving.realtime_alerts", self.url)
+             except Exception:
+@@ -251,7 +258,7 @@ def kafka_stream(spark, topic, args):
+ def main():
+     ap = argparse.ArgumentParser()
+     ap.add_argument("--warmup-minutes", type=int, default=60, help="historique Kafka relu au 1er démarrage (réchauffe les fenêtres)")
+-    ap.add_argument("--trigger-seconds", type=int, default=10)
++    ap.add_argument("--trigger-seconds", type=int, default=5)
+     ap.add_argument("--max-offsets", type=int, default=40000)
+     ap.add_argument("--alert-threshold", type=float, default=0.5)
+     ap.add_argument("--red-threshold", type=float, default=0.7)
