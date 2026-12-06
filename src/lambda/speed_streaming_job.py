@@ -248,7 +248,8 @@ class SpeedJob(object):
                 DeltaTable.forPath(spark, p).delete("%s < current_timestamp() - INTERVAL 3 HOURS" % col)
         print("[SPEED] batch %s : %d trades, %d alertes, %.1fs | %s" % (
             batch_id, batch_df.count(), n_alerts, time.time() - t0, L), flush=True)
-        scored.unpersist(); feats.unpersist(); minutes.unpersist(); batch_df.unpersist()
+        for df in (scored, feats, minutes, batch_df):
+            df.unpersist()
 
 
 def kafka_stream(spark, topic, args):
@@ -289,7 +290,8 @@ def main():
     print("[SPEED] flux démarrés (trigger %s, watermark 30s)" % trig, flush=True)
     if args.run_seconds:
         q1.awaitTermination(args.run_seconds)
-        q1.stop(); q2.stop()
+        q1.stop()
+        q2.stop()
     else:
         spark.streams.awaitAnyTermination()
 

@@ -1,0 +1,12 @@
+### src/lambda/reconcile_gold_view.py --help   [2026-12-06T22:22:47Z]
+usage: reconcile_gold_view.py [-h] [--gold GOLD]
+
+Construit gold_market_unified (batch avant le watermark, speed après, sans
+doublon).
+
+optional arguments:
+  -h, --help   show this help message and exit
+  --gold GOLD  racine Delta de la couche Gold (défaut : variable GOLD_PATH ou
+               s3a://lakehouse/gold)
+### rc=0 durée=0 s
+

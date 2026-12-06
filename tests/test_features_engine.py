@@ -87,7 +87,7 @@ def make_trades(symbol="BTCUSDT", minutes=60, skip=()):
 def klines_from_trades(rows, minutes):
     """Construit les klines attendues en Python pur (indépendant de Spark), minutes vides comblées comme Binance."""
     by_min = {}
-    for (sym, tid, price, qty, quote, maker, ts) in rows:
+    for (_sym, tid, price, qty, quote, maker, ts) in rows:
         by_min.setdefault(int((ts - T0).total_seconds() // 60), []).append((ts, tid, price, qty, quote, maker))
     out, prev_close = [], None
     for m in range(minutes):

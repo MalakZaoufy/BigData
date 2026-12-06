@@ -60,7 +60,7 @@ def main():
              .config("spark.hadoop.fs.s3.impl", "org.apache.hadoop.fs.s3a.S3AFileSystem").getOrCreate())
     spark.sparkContext.setLogLevel("WARN")
     mlflow = ml_utils.setup_mlflow(EXPERIMENT)
-    import mlflow.spark  # noqa: F401
+    import mlflow.spark as _mlflow_spark  # noqa: F401  (enregistre mlflow.spark)
 
     df = spark.read.format("delta").load(TRAINING_SET).filter("not is_synthetic and %s is not null" % TARGET)
     for c in fe.FEATURE_COLUMNS + [TARGET]:

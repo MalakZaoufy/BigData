@@ -1,0 +1,94 @@
+### comptes avant   [2026-12-06T22:23:10Z]
+[COUNT] gold_market_windows lignes=928588 doublons=0
+[COUNT] gold_speed_windows lignes=2158 doublons=0
+[COUNT] gold_market_unified lignes=930485 doublons=0
+[COUNT] gold_fact_market_windows lignes=930485 doublons=0
+[COUNT] gold_realtime_alerts lignes=27 doublons=0
+[COUNT] ml_training_set lignes=934193 doublons=0
+[RESULT] OK
+### rc=0 durée=25 s
+
+### lancement 1   [2026-12-06T22:23:35Z]
+[OK] gold_market_windows mis à jour par MERGE (idempotent).
++------------------------------------+--------------------------+-------------------+----------+-----------+---------+
+|run_id                              |computed_at               |watermark_ts       |rows_total|rows_klines|rows_live|
++------------------------------------+--------------------------+-------------------+----------+-----------+---------+
+|e72d7103-5ece-4697-9a7d-cbf088405d4c|2026-12-06 22:24:22.177715|2026-12-03 14:58:00|928588    |927360     |1228     |
++------------------------------------+--------------------------+-------------------+----------+-----------+---------+
+
+[INFO] Lignes par symbole et par source dans Gold :
++--------+--------------+------+
+|symbol  |bar_source    |count |
++--------+--------------+------+
+|BTCUSDT |binance_klines|132480|
+|BTCUSDT |live_trades   |176   |
+|DOGEUSDT|binance_klines|132480|
+|DOGEUSDT|live_trades   |175   |
+|ETHUSDT |binance_klines|132480|
+|ETHUSDT |live_trades   |176   |
+|PEPEUSDT|binance_klines|132480|
+|PEPEUSDT|live_trades   |175   |
+|SHIBUSDT|binance_klines|132480|
+|SHIBUSDT|live_trades   |174   |
+|SOLUSDT |binance_klines|132480|
+|SOLUSDT |live_trades   |176   |
+|XRPUSDT |binance_klines|132480|
+|XRPUSDT |live_trades   |176   |
++--------+--------------+------+
+
+[CHECK] doublons sur (symbol, window_start) : 0
+[TIME] 47.8 s
+### rc=0 durée=50 s
+
+### comptes après lancement 1   [2026-12-06T22:24:25Z]
+[COUNT] gold_market_windows lignes=928588 doublons=0
+[COUNT] gold_speed_windows lignes=2158 doublons=0
+[COUNT] gold_market_unified lignes=930485 doublons=0
+[COUNT] gold_fact_market_windows lignes=930485 doublons=0
+[COUNT] gold_realtime_alerts lignes=27 doublons=0
+[COUNT] ml_training_set lignes=934193 doublons=0
+[RESULT] OK
+### rc=0 durée=22 s
+
+### lancement 2   [2026-12-06T22:24:47Z]
+[OK] gold_market_windows mis à jour par MERGE (idempotent).
++------------------------------------+--------------------------+-------------------+----------+-----------+---------+
+|run_id                              |computed_at               |watermark_ts       |rows_total|rows_klines|rows_live|
++------------------------------------+--------------------------+-------------------+----------+-----------+---------+
+|287b3384-e0be-4a3e-90f9-b9e908a738f4|2026-12-06 22:25:34.471021|2026-12-03 14:58:00|928588    |927360     |1228     |
++------------------------------------+--------------------------+-------------------+----------+-----------+---------+
+
+[INFO] Lignes par symbole et par source dans Gold :
++--------+--------------+------+
+|symbol  |bar_source    |count |
++--------+--------------+------+
+|BTCUSDT |binance_klines|132480|
+|BTCUSDT |live_trades   |176   |
+|DOGEUSDT|binance_klines|132480|
+|DOGEUSDT|live_trades   |175   |
+|ETHUSDT |binance_klines|132480|
+|ETHUSDT |live_trades   |176   |
+|PEPEUSDT|binance_klines|132480|
+|PEPEUSDT|live_trades   |175   |
+|SHIBUSDT|binance_klines|132480|
+|SHIBUSDT|live_trades   |174   |
+|SOLUSDT |binance_klines|132480|
+|SOLUSDT |live_trades   |176   |
+|XRPUSDT |binance_klines|132480|
+|XRPUSDT |live_trades   |176   |
++--------+--------------+------+
+
+[CHECK] doublons sur (symbol, window_start) : 0
+[TIME] 47.7 s
+### rc=0 durée=50 s
+
+### comptes après lancement 2 (doivent être identiques)   [2026-12-06T22:25:37Z]
+[COUNT] gold_market_windows lignes=928588 doublons=0
+[COUNT] gold_speed_windows lignes=2158 doublons=0
+[COUNT] gold_market_unified lignes=930485 doublons=0
+[COUNT] gold_fact_market_windows lignes=930485 doublons=0
+[COUNT] gold_realtime_alerts lignes=27 doublons=0
+[COUNT] ml_training_set lignes=934193 doublons=0
+[RESULT] OK
+### rc=0 durée=24 s
+

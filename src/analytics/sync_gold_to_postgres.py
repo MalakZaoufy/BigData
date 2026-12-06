@@ -21,12 +21,27 @@ from pyspark.sql import SparkSession  # noqa: E402
 from common import config as cfg  # noqa: E402
 
 TABLES = ["gold_dim_asset", "gold_dim_time", "gold_dim_risk_level", "gold_fact_market_windows"]
+SCHEMA_DDL = "CREATE SCHEMA IF NOT EXISTS analytics"
 INDEXES = [
     "CREATE INDEX IF NOT EXISTS ix_fact_asset ON analytics.gold_fact_market_windows (asset_key)",
     "CREATE INDEX IF NOT EXISTS ix_fact_time ON analytics.gold_fact_market_windows (time_key)",
     "CREATE INDEX IF NOT EXISTS ix_fact_risk ON analytics.gold_fact_market_windows (risk_key)",
     "CREATE INDEX IF NOT EXISTS ix_fact_window ON analytics.gold_fact_market_windows (window_start)",
 ]
+
+
+def execute_ddl(spark, url, props, statements):
+    """Exécute des DDL idempotents (IF NOT EXISTS) sur Postgres ; la connexion est toujours fermée."""
+    conn = spark._jvm.java.sql.DriverManager.getConnection(url, props["user"], props["password"])
+    try:
+        st = conn.createStatement()
+        try:
+            for ddl in statements:
+                st.execute(ddl)
+        finally:
+            st.close()
+    finally:
+        conn.close()
 
 
 def main():
@@ -40,19 +55,20 @@ def main():
     t0 = time.time()
     spark = SparkSession.builder.appName("CryptoSentinel-Sync-Postgres").config("spark.sql.session.timeZone", "UTC").getOrCreate()
     spark.sparkContext.setLogLevel("WARN")
-    props = dict(cfg.jdbc_props(required=True), batchsize="20000", rewriteBatchedStatements="true")
+    # reWriteBatchedInserts : option du pilote PostgreSQL (regroupe les INSERT d'un lot) ; rewriteBatchedStatements est MySQL, ignoré ici.
+    props = dict(cfg.jdbc_props(required=True), batchsize="20000", reWriteBatchedInserts="true")
+    execute_ddl(spark, args.jdbc_url, props, [SCHEMA_DDL])
     for t in args.tables:
-        df = spark.read.format("delta").load("%s/%s" % (args.gold, t))
-        n = df.count()
+        df = spark.read.format("delta").load("%s/%s" % (args.gold, t)).cache()
+        n = df.count()          # matérialise le cache : l'écriture JDBC ne relit pas Delta
         # overwrite + truncate : conserve la table (et les index/droits) ; seules les lignes sont remplacées.
-        df.coalesce(2).write.mode("overwrite").option("truncate", "true").jdbc(args.jdbc_url, "analytics." + t, properties=props)
+        try:
+            df.coalesce(2).write.mode("overwrite").option("truncate", "true").jdbc(args.jdbc_url, "analytics." + t, properties=props)
+        finally:
+            df.unpersist()
         print("[SYNC] analytics.%s : %d lignes" % (t, n), flush=True)
     if not args.no_index:
-        conn = spark._jvm.java.sql.DriverManager.getConnection(args.jdbc_url, props["user"], props["password"])
-        st = conn.createStatement()
-        for ddl in INDEXES:
-            st.execute(ddl)
-        conn.close()
+        execute_ddl(spark, args.jdbc_url, props, INDEXES)
     print("[SYNC] terminé. [TIME] %.1f s" % (time.time() - t0))
     spark.stop()
 

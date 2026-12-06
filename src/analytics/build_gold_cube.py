@@ -124,9 +124,13 @@ def main():
      .save(GOLD + "/gold_fact_market_windows"))
 
     f = spark.read.format("delta").load(GOLD + "/gold_fact_market_windows")
-    print("\n[CUBE] gold_fact_market_windows : %d lignes" % f.count())
-    f.groupBy("risk_key").count().orderBy("risk_key").show()
-    print("[CUBE] alertes : %d | hors échantillon : %d fenêtres" % (f.filter("is_alert").count(), f.filter("scored_out_of_sample").count()))
+    # un seul passage sur la table de faits : lignes, alertes et fenêtres hors échantillon par niveau de risque
+    rows = (f.groupBy("risk_key").agg(F.count("*").alias("n"), F.sum(F.col("is_alert").cast("int")).alias("alertes"),
+                                      F.sum(F.col("scored_out_of_sample").cast("int")).alias("oos")).orderBy("risk_key").collect())
+    print("\n[CUBE] gold_fact_market_windows : %d lignes" % sum(r["n"] for r in rows))
+    for r in rows:
+        print("[CUBE]   risk_key=%d : %d lignes" % (r["risk_key"], r["n"]))
+    print("[CUBE] alertes : %d | hors échantillon : %d fenêtres" % (sum(r["alertes"] for r in rows), sum(r["oos"] for r in rows)))
     print("[TIME] %.1f s" % (time.time() - t0))
     spark.stop()
 

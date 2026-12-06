@@ -71,7 +71,7 @@ def sample_episode_starts(rng, n, lo_ts, hi_ts):
 def synthesize(rows, rng, with_dump):
     """rows : 90 tuples (ts, open, high, low, close, volume, qav, trades, taker, takerq) triées. Retourne les nouvelles lignes."""
     arr = np.array(rows, dtype=float)
-    ts, o, h, l, c, vol, qav, trd, tk, tkq = [arr[:, i] for i in range(10)]
+    ts, o, h, lo, c, vol, qav, trd, tk, tkq = [arr[:, i] for i in range(10)]
     n = len(arr)
     base_ratio = np.where(vol > 0, tk / np.maximum(vol, 1e-12), 0.5)
     med_vol = max(float(np.median(vol[:PUMP_START])), 1e-9)
@@ -114,7 +114,7 @@ def synthesize(rows, rng, with_dump):
         v = max(vol[i], med_vol) * vm[i] if touched else vol[i]
         t = int(max(trd[i], med_trd) * vm[i] * rng.uniform(0.4, 1.0)) if touched else int(trd[i])
         t = max(t, 1) if touched else t
-        oo, hh, ll, cc = o[i] * m, h[i] * m, l[i] * m, c[i] * m
+        oo, hh, ll, cc = o[i] * m, h[i] * m, lo[i] * m, c[i] * m
         qv = v * cc if touched else qav[i] * m
         tb = v * buy[i] if touched else tk[i]
         tbq = tb * cc if touched else tkq[i] * m
@@ -147,7 +147,6 @@ def build_synthetic(spark, gold, rng, split_ts, lo_ts, hi_ts, n_train, n_test, h
              r["number_of_trades"], r["taker_buy_base_vol"], r["taker_buy_quote_vol"]))
 
     rows, kept, skipped = [], 0, 0
-    sym_of = {m[0]: m[2] for m in meta}
     for ep_id, _split, sym, _start, with_dump in meta:
         bars = sorted(by_ep.get(ep_id, []))
         if len(bars) != EPISODE_BARS:

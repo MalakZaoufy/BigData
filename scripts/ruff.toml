@@ -1,0 +1,7 @@
+# Lint des fichiers M2 (src/common, src/lambda, src/ml, src/analytics, scripts M2, tests). Lancer : bash scripts/run_lint.sh
+line-length = 200
+target-version = "py38"
+
+[lint]
+select = ["E", "F", "W", "B"]
+ignore = ["E402"]   # imports après sys.path.insert : voulu (scripts lancés par spark-submit)

@@ -1,0 +1,15 @@
+### src/ml/promote_models.py --help   [2026-12-06T22:22:48Z]
+usage: promote_models.py [-h] [--tracking-uri TRACKING_URI]
+                         [--only {cryptosentinel_pump_dump,cryptosentinel_volatility}]
+
+Enregistre le meilleur run de chaque expérience et le promeut en Production
+s'il bat l'actuel.
+
+optional arguments:
+  -h, --help            show this help message and exit
+  --tracking-uri TRACKING_URI
+                        serveur MLflow (défaut : variable MLFLOW_TRACKING_URI)
+  --only {cryptosentinel_pump_dump,cryptosentinel_volatility}
+                        ne traiter qu'un modèle
+### rc=0 durée=0 s
+

@@ -1,0 +1,16 @@
+### src/analytics/run_olap_queries.py --help   [2026-12-06T22:22:49Z]
+usage: run_olap_queries.py [-h] [--sql-file SQL_FILE] [--gold GOLD]
+                           [--only ONLY] [--rows ROWS]
+
+Joue les requêtes OLAP (CUBE, ROLLUP, GROUPING SETS) sur l'étoile Gold.
+
+optional arguments:
+  -h, --help           show this help message and exit
+  --sql-file SQL_FILE  fichier SQL (défaut : variable OLAP_SQL ou
+                       sql/analytics_cube_queries.sql)
+  --gold GOLD          racine Delta de la couche Gold
+  --only ONLY          ne jouer que les requêtes dont le titre contient ce
+                       texte (ex. Q1)
+  --rows ROWS          nombre maximal de lignes affichées par requête
+### rc=0 durée=0 s
+

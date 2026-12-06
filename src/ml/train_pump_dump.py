@@ -143,7 +143,7 @@ def main():
              .config("spark.hadoop.fs.s3.impl", "org.apache.hadoop.fs.s3a.S3AFileSystem").getOrCreate())
     spark.sparkContext.setLogLevel("WARN")
     mlflow = ml_utils.setup_mlflow(EXPERIMENT)
-    import mlflow.spark  # noqa: F401
+    import mlflow.spark as _mlflow_spark  # noqa: F401  (enregistre mlflow.spark)
 
     train, test, info = load_sets(spark, args.neg_frac, args.seed, args.folds)
     train = train.cache()

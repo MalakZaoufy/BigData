@@ -1,0 +1,10 @@
+### comptes finaux   [2026-12-06T22:39:45Z]
+[COUNT] gold_market_windows lignes=928588 doublons=0
+[COUNT] gold_speed_windows lignes=2378 doublons=0
+[COUNT] gold_market_unified lignes=930485 doublons=0
+[COUNT] gold_fact_market_windows lignes=930485 doublons=0
+[COUNT] gold_realtime_alerts lignes=29 doublons=0
+[COUNT] ml_training_set lignes=934193 doublons=0
+[RESULT] OK
+### rc=0 durée=31 s
+

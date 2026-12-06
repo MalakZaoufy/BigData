@@ -1,4 +1,6 @@
 """Chargement des modèles `Production` du MLflow Model Registry dans un cluster Spark multi-conteneurs."""
+import os
+
 from common import config as cfg
 
 

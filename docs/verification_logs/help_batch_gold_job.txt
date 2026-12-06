@@ -1,0 +1,14 @@
+### src/lambda/batch_gold_job.py --help   [2026-12-06T22:22:46Z]
+usage: batch_gold_job.py [-h] [--klines KLINES] [--trades TRADES]
+                         [--gold GOLD] [--watermark WATERMARK]
+
+Batch Layer : master dataset -> gold_market_windows (MERGE)
+
+optional arguments:
+  -h, --help            show this help message and exit
+  --klines KLINES
+  --trades TRADES
+  --gold GOLD
+  --watermark WATERMARK
+### rc=0 durée=0 s
+

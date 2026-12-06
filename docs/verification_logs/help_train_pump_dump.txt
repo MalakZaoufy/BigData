@@ -1,0 +1,13 @@
+### src/ml/train_pump_dump.py --help   [2026-12-06T22:22:47Z]
+usage: train_pump_dump.py [-h] [--neg-frac NEG_FRAC] [--folds FOLDS]
+                          [--seed SEED] [--git-commit GIT_COMMIT] [--quick]
+
+optional arguments:
+  -h, --help            show this help message and exit
+  --neg-frac NEG_FRAC   fraction des négatifs réels gardés dans le train
+  --folds FOLDS
+  --seed SEED
+  --git-commit GIT_COMMIT
+  --quick               grille minimale (test de fumée)
+### rc=0 durée=1 s
+

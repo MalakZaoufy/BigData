@@ -1,0 +1,16 @@
+### src/analytics/sync_gold_to_postgres.py --help   [2026-12-06T22:22:49Z]
+usage: sync_gold_to_postgres.py [-h] [--gold GOLD] [--jdbc-url JDBC_URL]
+                                [--tables [TABLES [TABLES ...]]] [--no-index]
+
+Copie les tables de l'étoile Gold vers Postgres (schéma analytics) par JDBC.
+
+optional arguments:
+  -h, --help            show this help message and exit
+  --gold GOLD           racine Delta de la couche Gold
+  --jdbc-url JDBC_URL   URL JDBC de analytics_db (défaut : variable
+                        ANALYTICS_JDBC_URL)
+  --tables [TABLES [TABLES ...]]
+                        sous-ensemble de tables à copier
+  --no-index            ne pas créer les index sur la table de faits
+### rc=0 durée=0 s
+
