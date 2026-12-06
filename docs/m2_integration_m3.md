@@ -16,7 +16,7 @@ Un seul job Spark à la fois (RAM) : `pool=spark_pool` avec 1 slot.
 |---|---|---|---|---|---|
 | 1 | `reconcile_lambda_gold` | `$SPARK /opt/spark-apps/src/lambda/batch_gold_job.py` puis `$SPARK /opt/spark-apps/src/lambda/reconcile_gold_view.py` | Silver à jour (M1) | batch 56 s + réconciliation 52 s | MERGE idempotent : relancer sans risque |
 | 2 | `build_analytics_cube` | `$SPARK /opt/spark-apps/src/analytics/build_gold_cube.py` | 1 et ≥ 1 modèle Production | 74 s | Réécrit les tables d'étoile : relancer |
-| 3 | `train_pump_dump_model` | `$SPARK /opt/spark-apps/src/ml/prepare_training_data.py` puis `…/train_pump_dump.py` (`-e GIT_COMMIT=<sha>`) | 1 | préparation 49 s + entraînement 192 s | Aucun modèle promu, l'ancien reste en Production |
+| 3 | `train_pump_dump_model` | `$SPARK /opt/spark-apps/src/ml/prepare_training_data.py` puis `/opt/spark-apps/src/ml/train_pump_dump.py` (`-e GIT_COMMIT=<sha>`) | 1 | préparation 49 s + entraînement 192 s | Aucun modèle promu, l'ancien reste en Production |
 | 4 | `train_volatility_model` | `$SPARK /opt/spark-apps/src/ml/train_volatility.py` | 3 (jeu `ml_training_set`) | 279 s | idem |
 | 5 | `evaluate_and_promote_mlflow` | `python3 /opt/spark-apps/src/ml/promote_models.py` | 3 et 4 | 2 s | Sans effet destructif : ne promeut que si strictement meilleur |
 | 6 | `refresh_serving_tables` | `$SPARK /opt/spark-apps/src/analytics/sync_gold_to_postgres.py` | 2 (et 5 pour des scores à jour) | 41 s | Table par table (truncate + insert) : relancer en entier |

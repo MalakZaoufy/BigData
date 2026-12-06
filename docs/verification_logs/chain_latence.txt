@@ -1,0 +1,1 @@
+injection epoch=1796577593 ; latence : 63 s (créée à +63 s ; niveau et score : Rouge|0.97)
