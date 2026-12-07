@@ -1,0 +1,80 @@
+### relevé 1 (--refresh-reference)   [2026-12-06T23:30:53Z]
+WARNING: An illegal reflective access operation has occurred
+WARNING: Illegal reflective access by py4j.reflection.ReflectionShim (file:/opt/spark/jars/py4j-0.10.9.7.jar) to method java.sql.DriverManager.getConnection(java.lang.String,java.util.Properties,java.lang.Class)
+WARNING: Please consider reporting this to the maintainers of py4j.reflection.ReflectionShim
+WARNING: Use --illegal-access=warn to enable warnings of further illegal reflective access operations
+WARNING: All illegal access operations will be denied in a future release
+[MONITOR] référence reconstruite : 79 classes, 8 features
+STATUT   CONTRÔLE                   PORTÉE             VALEUR  DÉTAIL
+OK       data_freshness_min         BTCUSDT             2.164  
+OK       data_freshness_min         ETHUSDT             2.164  
+OK       data_freshness_min         SOLUSDT             2.164  
+OK       data_freshness_min         XRPUSDT             3.164  
+OK       data_freshness_min         DOGEUSDT            3.164  
+OK       data_freshness_min         PEPEUSDT            2.164  
+OK       data_freshness_min         SHIBUSDT            3.164  
+OK       alerts_24h                                        25  information
+OK       red_alerts_24h                                    10  information
+OK       alert_delay_p95_s                                118  p50=56 s sur 14 alertes en direct ; 11 rejouées ou tardives (> 300 s) exclues ; délai depuis le début de la minute
+CRIT     batch_watermark_lag_h                          80.55  watermark=2026-12-03 14:58:00
+OK       speed_rows_lookback                             1717  information : fenêtres sur 24 h
+OK       speed_duplicates                                   0  clé (symbol, window_start)
+OK       symbols_covered_30m                                7  sur 7 attendus
+OK       max_null_rate                                 0.1829  feature la plus touchée : return_15m
+CRIT     feature_psi                return_1m          0.3649  1696 fenêtres, 9 classes
+CRIT     feature_psi                return_5m          0.5438  1613 fenêtres, 10 classes
+CRIT     feature_psi                return_15m         0.6488  1403 fenêtres, 10 classes
+OK       feature_psi                volume_zscore_30m      0.05219  1508 fenêtres, 10 classes
+WARN     feature_psi                trade_count_ratio       0.1769  1508 fenêtres, 10 classes
+WARN     feature_psi                buy_pressure_ratio       0.1608  1717 fenêtres, 10 classes
+CRIT     feature_psi                realized_vol_15m        2.699  1613 fenêtres, 10 classes
+CRIT     feature_psi                vwap_deviation       0.2953  1717 fenêtres, 10 classes
+CRIT     max_feature_psi                                2.699  maximum des PSI par feature
+OK       model_production_age_days  cryptosentinel_pump_dump        3.374  version 1
+OK       model_production_age_days  cryptosentinel_volatility        3.374  version 1
+[MONITOR] état global : CRIT (26 contrôles : OK=17, WARN=2, CRIT=7, NO_DATA=0)
+### état Postgres après le relevé 1
+reference_classes|79
+releves|3
+lignes_releve_max|26
+
+### relevé 2 (--refresh-reference)   [2026-12-06T23:31:17Z]
+WARNING: An illegal reflective access operation has occurred
+WARNING: Illegal reflective access by py4j.reflection.ReflectionShim (file:/opt/spark/jars/py4j-0.10.9.7.jar) to method java.sql.DriverManager.getConnection(java.lang.String,java.util.Properties,java.lang.Class)
+WARNING: Please consider reporting this to the maintainers of py4j.reflection.ReflectionShim
+WARNING: Use --illegal-access=warn to enable warnings of further illegal reflective access operations
+WARNING: All illegal access operations will be denied in a future release
+[MONITOR] référence reconstruite : 79 classes, 8 features
+STATUT   CONTRÔLE                   PORTÉE             VALEUR  DÉTAIL
+OK       data_freshness_min         BTCUSDT             2.625  
+OK       data_freshness_min         ETHUSDT             2.625  
+OK       data_freshness_min         SOLUSDT             2.625  
+OK       data_freshness_min         XRPUSDT             3.625  
+OK       data_freshness_min         DOGEUSDT            3.625  
+OK       data_freshness_min         PEPEUSDT            2.625  
+OK       data_freshness_min         SHIBUSDT            3.625  
+OK       alerts_24h                                        25  information
+OK       red_alerts_24h                                    10  information
+OK       alert_delay_p95_s                                118  p50=56 s sur 14 alertes en direct ; 11 rejouées ou tardives (> 300 s) exclues ; délai depuis le début de la minute
+CRIT     batch_watermark_lag_h                          80.56  watermark=2026-12-03 14:58:00
+OK       speed_rows_lookback                             1717  information : fenêtres sur 24 h
+OK       speed_duplicates                                   0  clé (symbol, window_start)
+OK       symbols_covered_30m                                7  sur 7 attendus
+OK       max_null_rate                                 0.1829  feature la plus touchée : return_15m
+CRIT     feature_psi                return_1m          0.3649  1696 fenêtres, 9 classes
+CRIT     feature_psi                return_5m          0.5438  1613 fenêtres, 10 classes
+CRIT     feature_psi                return_15m         0.6488  1403 fenêtres, 10 classes
+OK       feature_psi                volume_zscore_30m      0.05219  1508 fenêtres, 10 classes
+WARN     feature_psi                trade_count_ratio       0.1769  1508 fenêtres, 10 classes
+WARN     feature_psi                buy_pressure_ratio       0.1608  1717 fenêtres, 10 classes
+CRIT     feature_psi                realized_vol_15m        2.699  1613 fenêtres, 10 classes
+CRIT     feature_psi                vwap_deviation       0.2953  1717 fenêtres, 10 classes
+CRIT     max_feature_psi                                2.699  maximum des PSI par feature
+OK       model_production_age_days  cryptosentinel_pump_dump        3.375  version 1
+OK       model_production_age_days  cryptosentinel_volatility        3.375  version 1
+[MONITOR] état global : CRIT (26 contrôles : OK=17, WARN=2, CRIT=7, NO_DATA=0)
+### état Postgres après le relevé 2
+reference_classes|79
+releves|4
+lignes_releve_max|26
+

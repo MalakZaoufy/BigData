@@ -1,0 +1,23 @@
+### scripts/verify_lambda_reconciliation.py --help   [2026-12-06T22:22:49Z]
+usage: verify_lambda_reconciliation.py [-h] [--gold GOLD]
+                                       [--max-gap-min MAX_GAP_MIN]
+                                       [--warmup-skip-min WARMUP_SKIP_MIN]
+                                       [--tolerance TOLERANCE]
+
+Contrôle la réconciliation Lambda : 0 doublon, continuité batch -> speed,
+écart de features.
+
+optional arguments:
+  -h, --help            show this help message and exit
+  --gold GOLD           racine Delta de la couche Gold
+  --max-gap-min MAX_GAP_MIN
+                        trou maximal toléré à la jonction (densify comble <=
+                        30 min ; au-delà, c'est une absence réelle de trades)
+  --warmup-skip-min WARMUP_SKIP_MIN
+                        minutes d'échauffement du speed ignorées dans la
+                        comparaison de features
+  --tolerance TOLERANCE
+                        écart relatif maximal accepté entre features batch et
+                        speed
+### rc=0 durée=0 s
+

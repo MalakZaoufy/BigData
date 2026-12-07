@@ -1,0 +1,14 @@
+### scripts/check_gold_counts.py --help   [2026-12-06T22:22:49Z]
+usage: check_gold_counts.py [-h] [--gold GOLD]
+                            [--tables [TABLES [TABLES ...]]]
+
+Compte les lignes des tables Gold de M2 et cherche les doublons de clé (preuve
+d'idempotence).
+
+optional arguments:
+  -h, --help            show this help message and exit
+  --gold GOLD           racine Delta de la couche Gold
+  --tables [TABLES [TABLES ...]]
+                        sous-ensemble de tables à contrôler
+### rc=0 durée=0 s
+

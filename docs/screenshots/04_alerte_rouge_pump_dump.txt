@@ -1,0 +1,8 @@
+# Test pump & dump : injection PEPEUSDT (demo_pump_dump.py --duration 100)
+# Injection lancée à 16:09:16 UTC ; alerte créée à 16:09:47 UTC => environ 31 s
+
+  symbol  | risk_level | pump_score |                         reason                         | fenetre | alerte_creee 
+----------+------------+------------+--------------------------------------------------------+---------+--------------
+ PEPEUSDT | Rouge      |       0.99 | modèle pump_score=0.99 | règle z-volume=10.0 achat=89% | 16:09   | 16:09:47
+(1 row)
+

@@ -2,9 +2,8 @@ FROM apache/spark:3.5.3-python3
 
 USER root
 
-# Installer curl pour télécharger les JARs officiels depuis Maven Central
-RUN apt-get update && apt-get install -y --no-install-recommends curl \
-    && rm -rf /var/lib/apt/lists/*
+# curl est déjà fourni par l'image de base apache/spark (/usr/bin/curl) : pas d'apt-get ici.
+# (ports.ubuntu.com renvoie 403 au User-Agent d'apt en HTTP depuis certains réseaux.)
 
 # Télécharger les JARs compatibles Spark 3.5.3 / Scala 2.12 / Hadoop 3.3.4 :
 # 1. Delta Lake (3.2.1)

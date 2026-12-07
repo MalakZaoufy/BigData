@@ -1,0 +1,25 @@
+### src/lambda/speed_streaming_job.py --help   [2026-12-06T22:22:46Z]
+usage: speed_streaming_job.py [-h] [--warmup-minutes WARMUP_MINUTES]
+                              [--trigger-seconds TRIGGER_SECONDS]
+                              [--max-offsets MAX_OFFSETS]
+                              [--alert-threshold ALERT_THRESHOLD]
+                              [--red-threshold RED_THRESHOLD] [--no-jdbc]
+                              [--checkpoint-suffix CHECKPOINT_SUFFIX]
+                              [--run-seconds RUN_SECONDS]
+
+optional arguments:
+  -h, --help            show this help message and exit
+  --warmup-minutes WARMUP_MINUTES
+                        historique Kafka relu au 1er démarrage (réchauffe les
+                        fenêtres)
+  --trigger-seconds TRIGGER_SECONDS
+  --max-offsets MAX_OFFSETS
+  --alert-threshold ALERT_THRESHOLD
+  --red-threshold RED_THRESHOLD
+  --no-jdbc
+  --checkpoint-suffix CHECKPOINT_SUFFIX
+  --run-seconds RUN_SECONDS
+                        0 = tourne jusqu'à l'arrêt ; sinon s'arrête après N
+                        secondes
+### rc=0 durée=1 s
+

@@ -1,0 +1,37 @@
+### lancement   [2026-12-06T22:28:51Z]
+[INFO] {'n_train': 184441, 'n_test': 192538}
+2026/12/06 22:29:20 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git SHA is not available. Error: Failed to initialize: Bad git executable.
+The git executable must be specified in one of the following ways:
+    - be included in your $PATH
+    - be set via $GIT_PYTHON_GIT_EXECUTABLE
+    - explicitly set via git.refresh(<full-path-to-git-executable>)
+
+All git commands will error until this is rectified.
+
+This initial message can be silenced or aggravated in the future by setting the
+$GIT_PYTHON_REFRESH environment variable. Use one of the following values:
+    - quiet|q|silence|s|silent|none|n|0: for no message or exception
+    - warn|w|warning|log|l|1: for a warning message (logging level CRITICAL, displayed by default)
+    - error|e|exception|raise|r|2: for a raised exception
+
+Example:
+    export GIT_PYTHON_REFRESH=quiet
+
+2026/12/06 22:29:25 WARNING mlflow.utils.environment: Encountered an unexpected error while inferring pip requirements (model URI: /tmp/tmp9ezmsy_g, flavor: spark). Fall back to return ['pyspark==3.5.3']. Set logging level to DEBUG to see the full traceback. 
+2026/12/06 22:29:25 INFO mlflow.tracking._tracking_service.client: 🏃 View run volatility_linear_baseline at: http://mlflow:5000/#/experiments/3/runs/de21964ff96949f7b1a805e1fb4a73bf.
+2026/12/06 22:29:25 INFO mlflow.tracking._tracking_service.client: 🧪 View experiment at: http://mlflow:5000/#/experiments/3.
+2026/12/06 22:30:47 WARNING mlflow.utils.environment: Encountered an unexpected error while inferring pip requirements (model URI: /tmp/tmpd9q6tg60, flavor: spark). Fall back to return ['pyspark==3.5.3']. Set logging level to DEBUG to see the full traceback. 
+2026/12/06 22:30:48 INFO mlflow.tracking._tracking_service.client: 🏃 View run volatility_gbt at: http://mlflow:5000/#/experiments/3/runs/efc7889c8b2b4a44b1aa5412bd14736e.
+2026/12/06 22:30:48 INFO mlflow.tracking._tracking_service.client: 🧪 View experiment at: http://mlflow:5000/#/experiments/3.
+2026/12/06 22:32:13 WARNING mlflow.utils.environment: Encountered an unexpected error while inferring pip requirements (model URI: /tmp/tmp79jcx8mu, flavor: spark). Fall back to return ['pyspark==3.5.3']. Set logging level to DEBUG to see the full traceback. 
+2026/12/06 22:32:13 INFO mlflow.tracking._tracking_service.client: 🏃 View run volatility_random_forest at: http://mlflow:5000/#/experiments/3/runs/76683dfe38b44b23ac18b39512c3e5c2.
+2026/12/06 22:32:13 INFO mlflow.tracking._tracking_service.client: 🧪 View experiment at: http://mlflow:5000/#/experiments/3.
+
+===== RÉSUMÉ VOLATILITÉ (test chronologique, données réelles) =====
+naïve (vol 15m)  RMSE=0.000645 MAE=0.000384 R2=0.456
+linear_baseline  RMSE=0.000614 MAE=0.000372 R2=0.507 | 19s | run=de21964ff96949f7b1a805e1fb4a73bf | par catégorie={'Large Cap': 0.000348, 'Memecoin': 0.00082, 'Altcoin': 0.000437}
+gbt              RMSE=0.000611 MAE=0.000358 R2=0.513 | 83s | run=efc7889c8b2b4a44b1aa5412bd14736e | par catégorie={'Large Cap': 0.000336, 'Memecoin': 0.000821, 'Altcoin': 0.000425}
+random_forest    RMSE=0.000609 MAE=0.000352 R2=0.516 | 85s | run=76683dfe38b44b23ac18b39512c3e5c2 | par catégorie={'Large Cap': 0.000332, 'Memecoin': 0.000822, 'Altcoin': 0.000416}
+[TIME] 200.4 s
+### rc=0 durée=204 s
+

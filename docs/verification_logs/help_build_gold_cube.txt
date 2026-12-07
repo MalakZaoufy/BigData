@@ -1,0 +1,16 @@
+### src/analytics/build_gold_cube.py --help   [2026-12-06T22:22:48Z]
+usage: build_gold_cube.py [-h] [--source SOURCE] [--oos-from OOS_FROM]
+                          [--vol-quantile VOL_QUANTILE]
+
+Construit l'étoile Gold (dimensions + faits) et score l'historique avec les
+modèles Production.
+
+optional arguments:
+  -h, --help            show this help message and exit
+  --source SOURCE
+  --oos-from OOS_FROM   date de coupure train/test (défaut : première fenêtre
+                        réelle du split test de ml_training_set)
+  --vol-quantile VOL_QUANTILE
+                        seuil par actif de la « Volatilité élevée »
+### rc=0 durée=1 s
+

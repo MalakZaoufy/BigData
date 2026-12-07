@@ -1,0 +1,29 @@
+### lancement   [2026-12-06T22:26:01Z]
+[INFO] coupure train/test (UTC) : 2026-10-13T00:00:00
+[INFO] seuils label : {'pump_return': 0.015, 'zscore': 3.0, 'drawdown': -0.01, 'horizon_min': 15}
+[INFO] épisodes synthétiques générés : 160 (ignorés faute de 90 barres : 0)
+
+===== DISTRIBUTION DES CLASSES (label_pump_dump) =====
++-----+------------+------+--------+------------+
+|split|is_synthetic|lignes|positifs|pct_positifs|
++-----+------------+------+--------+------------+
+|test |false       |192538|9       |0.0047      |
+|test |true        |1480  |56      |3.7838      |
+|train|false       |735735|30      |0.0041      |
+|train|true        |4440  |150     |3.3784      |
++-----+------------+------+--------+------------+
+
+Positifs RÉELS par catégorie et split :
++-----+---------+-----+
+|split| category|count|
++-----+---------+-----+
+| test| Memecoin|    9|
+|train|  Altcoin|    9|
+|train|Large Cap|    3|
+|train| Memecoin|   18|
++-----+---------+-----+
+
+[INFO] part des positifs synthétiques : 84.1 % (206 synthétiques / 39 réels)
+[TIME] 26.1 s
+### rc=0 durée=27 s
+

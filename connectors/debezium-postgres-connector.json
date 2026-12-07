@@ -1,0 +1,23 @@
+{
+    "name": "cryptosentinel-postgres-cdc",
+    "config": {
+        "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+        "tasks.max": "1",
+        "database.hostname": "postgres",
+        "database.port": "5432",
+        "database.user": "cryptosentinel",
+        "database.password": "cryptosentinel_pass",
+        "database.dbname": "compliance_db",
+        "topic.prefix": "pg_compliance",
+        "schema.include.list": "public",
+        "table.include.list": "public.clients_compliance,public.traders_simules,public.watchlists",
+        "plugin.name": "pgoutput",
+        "slot.name": "cryptosentinel_cdc_slot",
+        "publication.name": "cryptosentinel_cdc_pub",
+        "publication.autocreate.mode": "filtered",
+        "snapshot.mode": "initial",
+        "tombstones.on.delete": "false",
+        "decimal.handling.mode": "double",
+        "time.precision.mode": "connect"
+    }
+}

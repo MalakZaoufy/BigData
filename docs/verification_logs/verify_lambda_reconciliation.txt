@@ -1,0 +1,41 @@
+### lancement   [2026-12-06T22:36:26Z]
+== Watermark du dernier run batch : 2026-12-03 14:58:00 ==
+
+[1] doublons sur (symbol, window_start) : 0  -> OK
+
+[2] continuité à la jonction batch -> speed
++--------+-------------------+-------------------+-------+
+|symbol  |last_batch         |first_speed        |gap_min|
++--------+-------------------+-------------------+-------+
+|BTCUSDT |2026-12-03 14:57:00|2026-12-03 14:58:00|1.0    |
+|DOGEUSDT|2026-12-03 14:57:00|2026-12-03 14:58:00|1.0    |
+|ETHUSDT |2026-12-03 14:57:00|2026-12-03 14:58:00|1.0    |
+|PEPEUSDT|2026-12-03 14:57:00|2026-12-03 14:58:00|1.0    |
+|SHIBUSDT|2026-12-03 14:57:00|2026-12-03 14:58:00|1.0    |
+|SOLUSDT |2026-12-03 14:57:00|2026-12-03 14:58:00|1.0    |
+|XRPUSDT |2026-12-03 14:57:00|2026-12-03 14:58:00|1.0    |
++--------+-------------------+-------------------+-------+
+
+    symboles avec trou > 31 min (ou sans speed) : 0  -> OK
+
+[3] écart des features batch vs speed (fenêtres calculées par les deux couches)
+    fenêtres comparées : 10
+    écart relatif max return_1m            = 0.000e+00
+    écart relatif max return_5m            = 0.000e+00
+    écart relatif max return_15m           = 0.000e+00
+    écart relatif max volume_zscore_30m    = 6.015e-15
+    écart relatif max trade_count_ratio    = 0.000e+00
+    écart relatif max buy_pressure_ratio   = 3.275e-15
+    écart relatif max realized_vol_15m     = 0.000e+00
+    écart relatif max vwap_deviation       = 1.588e-14
+    écart relatif max hour_utc             = 0.000e+00
+    écart relatif max session_code         = 0.000e+00
+    écart relatif max category_code        = 0.000e+00
+    écart relatif max vwap                 = 1.582e-14
+    écart relatif max close                = 0.000e+00
+    écart relatif max volume               = 1.360e-14
+    écart maximal = 1.588e-14  -> OK
+
+== RÉSULTAT : TOUS LES CONTRÔLES PASSENT ==
+### rc=0 durée=31 s
+

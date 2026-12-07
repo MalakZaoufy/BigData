@@ -1,0 +1,20 @@
+### Diagnostic de dérive, 2026-12-06 (script ponctuel, médiane par symbole de realized_vol_15m et |return_1m|)
+== train réel (août-octobre), 735 735 lignes
+BTCUSDT  med_realized_vol_15m=3.2117e-04  med_abs_return_1m=1.8165e-04  n=105105
+ETHUSDT  med_realized_vol_15m=4.2508e-04  med_abs_return_1m=2.5120e-04  n=105105
+SOLUSDT  med_realized_vol_15m=5.5238e-04  med_abs_return_1m=3.3778e-04  n=105105
+XRPUSDT  med_realized_vol_15m=5.9430e-04  med_abs_return_1m=3.5837e-04  n=105105
+DOGEUSDT med_realized_vol_15m=6.0752e-04  med_abs_return_1m=3.5377e-04  n=105105
+== batch du 30 novembre au 3 décembre, 1 228 lignes
+BTCUSDT  med_realized_vol_15m=1.9914e-03  med_abs_return_1m=5.0867e-04  n=176
+ETHUSDT  med_realized_vol_15m=1.3821e-03  med_abs_return_1m=2.8270e-04  n=176
+SOLUSDT  med_realized_vol_15m=1.5621e-03  med_abs_return_1m=4.6454e-04  n=176
+XRPUSDT  med_realized_vol_15m=1.1085e-03  med_abs_return_1m=3.3757e-04  n=176
+DOGEUSDT med_realized_vol_15m=1.1752e-03  med_abs_return_1m=3.6880e-04  n=175
+== speed, dernières 24 h, 1 717 lignes
+BTCUSDT  med_realized_vol_15m=1.3564e-03  med_abs_return_1m=8.0074e-04  n=247
+ETHUSDT  med_realized_vol_15m=1.2138e-03  med_abs_return_1m=6.2824e-04  n=247
+SOLUSDT  med_realized_vol_15m=1.2731e-03  med_abs_return_1m=8.1913e-04  n=247
+XRPUSDT  med_realized_vol_15m=1.2276e-03  med_abs_return_1m=7.8390e-04  n=246
+DOGEUSDT med_realized_vol_15m=1.4713e-03  med_abs_return_1m=1.0068e-03  n=246
+(PEPEUSDT et SHIBUSDT omis ici : leur médiane de |return_1m| vaut 0 dans le train, le prix évoluant par paliers.)
