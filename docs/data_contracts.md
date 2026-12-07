@@ -53,6 +53,7 @@ Toutes les tables sont Delta. Fenêtre = 1 minute UTC, clé fonctionnelle `(symb
 |---|---|
 | `gold_speed_bars` | symbol, window_start, window_end, open, high, low, close, volume, quote_asset_volume, number_of_trades, taker_buy_base_vol, taker_buy_quote_vol, computed_at |
 | `gold_speed_windows` | colonnes de `gold_market_windows` (sans `bar_source`) + avg_spread_bps:double, avg_orderbook_imbalance:double, **pump_score:double** (0-1), **predicted_vol_5m:double**, layer_source (=`speed`) ; `hour_utc`, `session_code`, `category_code` y sont en double |
+| `gold_speed_orderbook_1m` | symbol, window_start, avg_spread_bps, avg_orderbook_imbalance, orderbook_snapshots (agrégat carnet d'ordres par minute, joint à `gold_speed_bars` pour produire `gold_speed_windows`) |
 | `gold_realtime_alerts` | alert_id:string (sha2(symbol\|window_start), 16 car.), symbol, window_start:timestamp, pump_score:double, predicted_vol_5m:double, risk_level:string (`Vert`\|`Orange`\|`Rouge`), reason:string, created_at:timestamp, updated_at:timestamp |
 | `speed_trades_buffer`, `_checkpoints/` | internes : ne pas lire |
 
@@ -72,8 +73,12 @@ Toutes les tables sont Delta. Fenêtre = 1 minute UTC, clé fonctionnelle `(symb
 
 ### 5.5 Postgres `analytics_db` (copie JDBC pour Superset et le dashboard)
 - schéma `analytics` : `gold_dim_asset`, `gold_dim_time`, `gold_dim_risk_level`, `gold_fact_market_windows` (mêmes colonnes que 5.4) ;
-- schéma `serving` : `latest_windows` (dernières fenêtres du speed, avec scores), `realtime_alerts` (alertes des 24 dernières heures, colonnes de 5.2).
-- Initialisation : `bash scripts/init_analytics_db.sh`. Rafraîchissement : `sync_gold_to_postgres.py` (truncate + insert), `speed_streaming_job.py` (toutes les 10 s).
+- schéma `serving` :
+  - `latest_windows` : dernières fenêtres du speed avec scores (symbol, window_start, close, volume, vwap, return_1m, return_5m, volume_zscore_30m, buy_pressure_ratio, realized_vol_15m, avg_spread_bps, avg_orderbook_imbalance, pump_score, predicted_vol_5m, category, market_session) ;
+  - `realtime_alerts` : alertes des 24 dernières heures, colonnes de 5.2 ;
+  - `latest_windows_stg`, `realtime_alerts_stg` : tables de travail du Speed Layer (rafraîchissement atomique), **ne pas lire** ;
+  - surveillance (`src/observability/monitor_pipeline.py`) : `monitoring_metrics` (historique : ts, check_name, scope, value, status `OK`\|`WARN`\|`CRIT`\|`NO_DATA`, warn_threshold, crit_threshold, detail), vue `monitoring_latest` (dernier relevé, mêmes colonnes), `monitoring_reference` (distribution de référence du train pour le PSI : feature, bin_idx, hi, expected_pct, built_at). Détails et requêtes Grafana : `docs/m2_surveillance.md`.
+- Initialisation : `bash scripts/init_analytics_db.sh`. Rafraîchissement : `sync_gold_to_postgres.py` (schéma `analytics`, truncate + insert), `speed_streaming_job.py` (schéma `serving`, toutes les 10 s, remplacement en une transaction via table `_stg`), `monitor_pipeline.py` (à chaque relevé).
 
 ### 5.6 Ordre d'exécution Membre 3 (DAG)
 `batch_gold_job` → `reconcile_gold_view` → `build_gold_cube` → `sync_gold_to_postgres` ; `speed_streaming_job` tourne en continu (service). Commandes exactes : `docs/m2_runbook.md`.
