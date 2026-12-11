@@ -1,0 +1,32 @@
+slice_name: "\xC9volution temporelle des alertes"
+description: null
+certified_by: null
+certification_details: null
+viz_type: echarts_timeseries_bar
+params:
+  x_axis: window_start
+  time_grain_sqla: P1D
+  groupby:
+  - risk_label
+  metrics:
+  - expressionType: SQL
+    sqlExpression: SUM(is_alert_int)
+    label: Alertes
+    optionName: metric_alertes
+  adhoc_filters:
+  - clause: WHERE
+    expressionType: SIMPLE
+    subject: is_alert
+    operator: ==
+    comparator: true
+  stack: Stack
+  show_legend: true
+  rich_tooltip: true
+  time_range: No filter
+  datasource: 1__table
+  viz_type: echarts_timeseries_bar
+query_context: null
+cache_timeout: null
+uuid: 17c129eb-5fbc-47e8-a949-be0ac9bb1d9c
+version: 1.0.0
+dataset_uuid: 45c03582-db40-4ec2-9c86-f85437193b2a

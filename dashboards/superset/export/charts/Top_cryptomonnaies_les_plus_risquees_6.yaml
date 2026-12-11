@@ -1,0 +1,26 @@
+slice_name: "Top cryptomonnaies les plus risqu\xE9es"
+description: null
+certified_by: null
+certification_details: null
+viz_type: echarts_timeseries_bar
+params:
+  x_axis: symbol
+  metrics:
+  - expressionType: SQL
+    sqlExpression: SUM(is_alert_int)
+    label: Alertes Pump & Dump
+    optionName: metric_alertes_pump_&_dump
+  order_desc: true
+  row_limit: 7
+  orientation: horizontal
+  show_legend: false
+  show_value: true
+  color_scheme: supersetColors
+  time_range: No filter
+  datasource: 1__table
+  viz_type: echarts_timeseries_bar
+query_context: null
+cache_timeout: null
+uuid: 30ddfec8-3e4b-4059-bccc-6b1b1421c21e
+version: 1.0.0
+dataset_uuid: 45c03582-db40-4ec2-9c86-f85437193b2a

@@ -1,0 +1,30 @@
+slice_name: Journal des incidents (exportable CSV)
+description: null
+certified_by: null
+certification_details: null
+viz_type: table
+params:
+  query_mode: raw
+  all_columns:
+  - created_at
+  - symbol
+  - category
+  - risk_level
+  - pump_score
+  - predicted_vol_bps
+  - reason
+  order_by_cols:
+  - - created_at
+    - false
+  row_limit: 200
+  page_length: 15
+  include_search: true
+  table_timestamp_format: smart_date
+  time_range: No filter
+  datasource: 2__table
+  viz_type: table
+query_context: null
+cache_timeout: null
+uuid: 3a73dfa2-5e8b-41ec-a4e8-e443657c62e9
+version: 1.0.0
+dataset_uuid: 3d8f6dfe-beb7-4ad9-bbba-849036c7e994

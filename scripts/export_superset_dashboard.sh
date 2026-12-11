@@ -38,4 +38,21 @@ with zipfile.ZipFile(zip_path, "r") as zf:
             if v in content:
                 raise SystemExit(f"[ERREUR SÉCURITÉ] Secret '{k}' détecté dans {name} ! Export bloqué.")
     print(f"[OK] Archive valide ({len(names)} fichiers), aucun secret en clair détecté.")
+
+import os, shutil
+export_dir = "dashboards/superset/export"
+if os.path.exists(export_dir):
+    shutil.rmtree(export_dir)
+os.makedirs(export_dir, exist_ok=True)
+with zipfile.ZipFile(zip_path, "r") as zf:
+    for info in zf.infolist():
+        if info.is_dir():
+            continue
+        parts = info.filename.split("/", 1)
+        rel = parts[1] if len(parts) == 2 else parts[0]
+        target = os.path.join(export_dir, rel)
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        with zf.open(info) as src, open(target, "wb") as dst:
+            dst.write(src.read())
+print(f"[OK] Fichiers YAML décompressés dans {export_dir}/ (versionnables dans Git malgré *.zip dans .gitignore).")
 PY
