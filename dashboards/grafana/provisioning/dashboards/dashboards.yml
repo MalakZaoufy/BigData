@@ -1,0 +1,15 @@
+# Provisioning automatique des dashboards Grafana depuis Git (CryptoSentinel — Membre 3).
+
+apiVersion: 1
+
+providers:
+  - name: CryptoSentinel Dashboards
+    orgId: 1
+    folder: CryptoSentinel
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 30
+    allowUiUpdates: true
+    options:
+      path: /etc/grafana/provisioning/dashboards/json
+      foldersFromFilesStructure: false
