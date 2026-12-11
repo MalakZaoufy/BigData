@@ -1,0 +1,370 @@
+{
+  "uid": "cs-live-radar",
+  "title": "CryptoSentinel Live Radar",
+  "description": "Monitoring temps réel des cryptomonnaies : prix, volume_zscore_30m, orderbook_imbalance, spread_bps et alertes Pump & Dump (Vert / Orange / Rouge).",
+  "tags": ["cryptosentinel", "live", "radar", "m3"],
+  "timezone": "utc",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "editable": true,
+  "time": { "from": "now-2h", "to": "now" },
+  "templating": {
+    "list": [
+      {
+        "name": "symbol",
+        "label": "Actif",
+        "type": "query",
+        "datasource": { "type": "postgres", "uid": "cryptosentinel_postgres" },
+        "query": "SELECT DISTINCT symbol FROM serving.latest_windows ORDER BY symbol;",
+        "refresh": 2,
+        "includeAll": true,
+        "multi": true,
+        "allValue": "",
+        "current": { "selected": true, "text": "All", "value": "$__all" }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Alertes Rouges (24 h)",
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+      "datasource": { "type": "postgres", "uid": "cryptosentinel_postgres" },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT count(*) AS alertes_rouges FROM serving.realtime_alerts WHERE risk_level = 'Rouge' AND created_at >= (now() AT TIME ZONE 'utc') - interval '24 hours';"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 1 },
+              { "color": "red", "value": 5 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": { "colorMode": "background", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Alertes Orange (24 h)",
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 },
+      "datasource": { "type": "postgres", "uid": "cryptosentinel_postgres" },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT count(*) AS alertes_orange FROM serving.realtime_alerts WHERE risk_level = 'Orange' AND created_at >= (now() AT TIME ZONE 'utc') - interval '24 hours';"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 1 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": { "colorMode": "background", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Pump Score Max en direct",
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 },
+      "datasource": { "type": "postgres", "uid": "cryptosentinel_postgres" },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT COALESCE(round(max(pump_score)::numeric, 2), 0) AS max_pump_score FROM (SELECT DISTINCT ON (symbol) pump_score FROM serving.latest_windows WHERE symbol IN ($symbol) ORDER BY symbol, window_start DESC) t;"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 0.5 },
+              { "color": "red", "value": 0.7 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": { "colorMode": "background", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Actifs actifs (2 h)",
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 },
+      "datasource": { "type": "postgres", "uid": "cryptosentinel_postgres" },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT count(DISTINCT symbol) AS actifs FROM serving.latest_windows;"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "orange", "value": 4 },
+              { "color": "green", "value": 7 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": { "colorMode": "background", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 5,
+      "type": "table",
+      "title": "État courant par actif — Niveaux de risque (Vert / Orange / Rouge)",
+      "gridPos": { "h": 7, "w": 24, "x": 0, "y": 4 },
+      "datasource": { "type": "postgres", "uid": "cryptosentinel_postgres" },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT DISTINCT ON (symbol) symbol, window_start, round(close::numeric, 6) AS prix_close, round(pump_score::numeric, 2) AS pump_score, round(volume_zscore_30m::numeric, 2) AS volume_zscore_30m, round(avg_orderbook_imbalance::numeric, 3) AS orderbook_imbalance, round(avg_spread_bps::numeric, 2) AS spread_bps, CASE WHEN pump_score >= 0.7 THEN 'Rouge' WHEN pump_score >= 0.5 THEN 'Orange' ELSE 'Vert' END AS niveau_risque FROM serving.latest_windows WHERE symbol IN ($symbol) ORDER BY symbol, window_start DESC;"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "niveau_risque" },
+            "properties": [
+              { "id": "custom.cellOptions", "value": { "type": "color-background" } },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Vert": { "color": "green", "index": 0, "text": "Vert (Normal)" },
+                      "Orange": { "color": "orange", "index": 1, "text": "Orange (Vigilance)" },
+                      "Rouge": { "color": "red", "index": 2, "text": "Rouge (Pump & Dump)" }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "pump_score" },
+            "properties": [
+              { "id": "custom.cellOptions", "value": { "type": "color-text" } },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    { "color": "green", "value": null },
+                    { "color": "orange", "value": 0.5 },
+                    { "color": "red", "value": 0.7 }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Prix des cryptomonnaies en direct (close)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 11 },
+      "datasource": { "type": "postgres", "uid": "cryptosentinel_postgres" },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT window_start AS \"time\", symbol, close FROM serving.latest_windows WHERE $__timeFilter(window_start) AND symbol IN ($symbol) ORDER BY 1;"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "custom": { "lineWidth": 2, "fillOpacity": 5, "showPoints": "never" } },
+        "overrides": []
+      },
+      "options": { "legend": { "displayMode": "table", "placement": "right", "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Volume Z-Score 30 min (volume_zscore_30m)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 11 },
+      "datasource": { "type": "postgres", "uid": "cryptosentinel_postgres" },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT window_start AS \"time\", symbol, volume_zscore_30m FROM serving.latest_windows WHERE $__timeFilter(window_start) AND symbol IN ($symbol) ORDER BY 1;"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "lineWidth": 2, "thresholdsStyle": { "mode": "line" } },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 3 },
+              { "color": "red", "value": 4 }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Déséquilibre carnet d'ordres (orderbook_imbalance)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 19 },
+      "datasource": { "type": "postgres", "uid": "cryptosentinel_postgres" },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT window_start AS \"time\", symbol, avg_orderbook_imbalance FROM serving.latest_windows WHERE $__timeFilter(window_start) AND symbol IN ($symbol) ORDER BY 1;"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "min": -1, "max": 1, "custom": { "lineWidth": 2, "fillOpacity": 10 } },
+        "overrides": []
+      }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Spread Bid-Ask (spread_bps)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 19 },
+      "datasource": { "type": "postgres", "uid": "cryptosentinel_postgres" },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT window_start AS \"time\", symbol, avg_spread_bps FROM serving.latest_windows WHERE $__timeFilter(window_start) AND symbol IN ($symbol) ORDER BY 1;"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "none", "custom": { "lineWidth": 2, "fillOpacity": 8 } },
+        "overrides": []
+      }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Pump Score ML en direct (seuils Vert < 0,5 | Orange 0,5 | Rouge >= 0,7)",
+      "gridPos": { "h": 7, "w": 24, "x": 0, "y": 27 },
+      "datasource": { "type": "postgres", "uid": "cryptosentinel_postgres" },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT window_start AS \"time\", symbol, pump_score FROM serving.latest_windows WHERE $__timeFilter(window_start) AND symbol IN ($symbol) ORDER BY 1;"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "max": 1,
+          "custom": { "lineWidth": 2, "thresholdsStyle": { "mode": "line+area" } },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 0.5 },
+              { "color": "red", "value": 0.7 }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 11,
+      "type": "table",
+      "title": "Tableau des alertes Pump & Dump (serving.realtime_alerts)",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 34 },
+      "datasource": { "type": "postgres", "uid": "cryptosentinel_postgres" },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT created_at, symbol, risk_level, round(pump_score::numeric, 2) AS pump_score, round((predicted_vol_5m * 10000)::numeric, 2) AS pred_vol_bps, reason FROM serving.realtime_alerts WHERE symbol IN ($symbol) ORDER BY created_at DESC LIMIT 30;"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "risk_level" },
+            "properties": [
+              { "id": "custom.cellOptions", "value": { "type": "color-background" } },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Vert": { "color": "green", "index": 0 },
+                      "Orange": { "color": "orange", "index": 1 },
+                      "Rouge": { "color": "red", "index": 2 }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

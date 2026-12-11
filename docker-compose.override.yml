@@ -67,3 +67,34 @@ services:
       MARQUEZ_CONFIG: /usr/src/app/marquez.cryptosentinel.yml
     volumes:
       - ./docker/marquez/marquez.yml:/usr/src/app/marquez.cryptosentinel.yml:ro
+
+  # ============================================================================
+  # Exporteurs Prometheus (Membre 3 — Monitoring Platform Health)
+  # ============================================================================
+  docker-exporter:
+    build:
+      context: ./monitoring/docker_exporter
+      dockerfile: Dockerfile
+    image: cryptosentinel-docker-exporter:1.0
+    container_name: cs-docker-exporter
+    profiles: ["viz", "all"]
+    volumes:
+      # Socket monté en lecture seule (:ro) pour relever CPU et RAM des conteneurs cs-*
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    mem_limit: 96m
+    restart: unless-stopped
+    networks:
+      - cryptosentinel-net
+
+  kafka-exporter:
+    image: danielqsj/kafka-exporter:v1.8.0
+    container_name: cs-kafka-exporter
+    profiles: ["core", "all"]
+    depends_on:
+      - kafka
+    command:
+      - "--kafka.server=kafka:9092"
+    mem_limit: 64m
+    restart: unless-stopped
+    networks:
+      - cryptosentinel-net
