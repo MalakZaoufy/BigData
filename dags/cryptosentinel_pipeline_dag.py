@@ -181,6 +181,12 @@ with DAG(
         ),
     )
 
+    emit_openlineage_catalog = BashOperator(
+        task_id="emit_openlineage_catalog",
+        execution_timeout=timedelta(minutes=5),
+        bash_command="python3 /opt/airflow/src/governance/openlineage_emitter.py",
+    )
+
     (
         ingest_binance_vision_batch
         >> transform_bronze_to_silver
@@ -191,4 +197,5 @@ with DAG(
         >> evaluate_and_promote_mlflow
         >> build_analytics_cube
         >> refresh_serving_tables
+        >> emit_openlineage_catalog
     )

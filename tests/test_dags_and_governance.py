@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.join(REPO_ROOT, "src"))
 sys.path.insert(0, os.path.join(REPO_ROOT, "dags"))
 
 from governance.export_gx_metrics import parse_gx_validation_dir  # noqa: E402
+from governance.openlineage_emitter import DATASETS, PIPELINE_JOBS, build_run_events  # noqa: E402
 from governance.retention_cleanup import build_cutoff_condition, validate_retention_args  # noqa: E402
 
 
@@ -97,6 +98,7 @@ def test_airflow_dags_structure_and_whitelist():
         "evaluate_and_promote_mlflow",
         "build_analytics_cube",
         "refresh_serving_tables",
+        "emit_openlineage_catalog",
     }
     assert set(dag.task_ids) == expected_tasks
 
@@ -108,9 +110,19 @@ def test_airflow_dags_structure_and_whitelist():
     # Cube APRÈS promotion MLflow
     assert "build_analytics_cube" in dag.get_task("evaluate_and_promote_mlflow").downstream_task_ids
     assert "refresh_serving_tables" in dag.get_task("build_analytics_cube").downstream_task_ids
+    assert "emit_openlineage_catalog" in dag.get_task("refresh_serving_tables").downstream_task_ids
     # Pool Spark = spark_pool sur les tâches Spark
-    for tid in expected_tasks - {"evaluate_and_promote_mlflow"}:
+    for tid in expected_tasks - {"evaluate_and_promote_mlflow", "emit_openlineage_catalog"}:
         assert dag.get_task(tid).pool == "spark_pool"
+
+
+def test_openlineage_emitter_events_consistent():
+    events = build_run_events("cryptosentinel")
+    assert len(events) == 2 * len(PIPELINE_JOBS)
+    assert len(DATASETS) >= 25
+    for _job, _doc, ins, outs in PIPELINE_JOBS:
+        for ds in ins + outs:
+            assert ds in DATASETS, "Dataset manquant dans DATASETS: %s" % ds
 
     # 3. Vérifier le DAG de rétention RGPD
     gdpr_dag = gdpr_mod.dag
