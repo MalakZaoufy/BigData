@@ -69,7 +69,7 @@ BEGIN
             base_vol * (0.7 + 0.6 * abs(sin(t.time_key + a.asset_key))) AS volume_usdt,
             base_px  * (1.0 + 0.015 * sin((t.time_key + a.asset_key)::double precision / 7.0)) AS vwap,
             base_px  * (1.0 + 0.016 * sin((t.time_key + a.asset_key)::double precision / 7.0)) AS close,
-            0.004 * sin((t.time_key * a.asset_key)::double precision / 5.0) AS return_5m,
+            0.004 * sin((t.time_key::double precision * a.asset_key) / 5.0) AS return_5m,
             rvol AS realized_vol,
             GREATEST(0.0001, rvol * (0.92 + 0.14 * cos((t.time_key + a.asset_key)::double precision / 3.0))) AS predicted_vol,
             raw_score AS pump_score,
@@ -103,7 +103,7 @@ BEGIN
                     WHEN a.category = 'Memecoin' AND t.market_session = 'Asie'   AND ((t.time_key + a.asset_key * 5) % 23 = 0) THEN 0.64
                     WHEN a.category = 'Altcoin'  AND t.market_session = 'US'     AND ((t.time_key + a.asset_key * 7) % 31 = 0) THEN 0.58
                     WHEN a.category = 'Large Cap' AND t.market_session = 'Europe' AND ((t.time_key + a.asset_key * 2) % 53 = 0) THEN 0.53
-                    ELSE 0.08 + 0.25 * abs(sin((t.time_key * 7 + a.asset_key)::double precision))
+                    ELSE 0.08 + 0.25 * abs(sin((t.time_key::double precision * 7.0 + a.asset_key)))
                 END AS raw_score
         ) s;
     END IF;
