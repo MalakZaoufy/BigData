@@ -1,0 +1,39 @@
+# Configuration Marquez CryptoSentinel (sans aucun secret en clair).
+# Les identifiants PostgreSQL et ports sont injectés via les variables d'environnement du conteneur.
+
+server:
+  applicationConnectors:
+    - type: http
+      port: ${MARQUEZ_PORT:-5001}
+      httpCompliance: RFC7230_LEGACY
+  adminConnectors:
+    - type: http
+      port: ${MARQUEZ_ADMIN_PORT:-5002}
+
+db:
+  driverClass: org.postgresql.Driver
+  url: jdbc:postgresql://${POSTGRES_HOST:-postgres}:${POSTGRES_PORT:-5432}/${POSTGRES_DB:-marquez_db}
+  user: ${POSTGRES_USER}
+  password: ${POSTGRES_PASSWORD}
+
+migrateOnStartup: true
+
+graphql:
+  enabled: true
+
+logging:
+  level: INFO
+  appenders:
+    - type: console
+
+tags:
+  - name: PII
+    description: Donnees personnelles identifiables (RGPD)
+  - name: SENSITIVE
+    description: Donnees sensibles ou restreintes
+  - name: PSEUDONYMIZED
+    description: Donnees pseudonymisees SHA-256 + sel (RGPD)
+  - name: PUBLIC_MARKET
+    description: Donnees publiques de marche crypto (sans PII)
+  - name: AUDIT_RGPD
+    description: Preuves d'audit RGPD sans donnees personnelles
