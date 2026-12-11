@@ -1,0 +1,26 @@
+### Registry avant   [2026-12-06T22:32:15Z]
+cryptosentinel_pump_dump [(1, 'Production', '1430bc7c'), (2, 'Staging', '977a36a4'), (3, 'Staging', '6bb1124a'), (4, 'Staging', 'c9bd1d39')]
+cryptosentinel_volatility [(1, 'Production', '856da0a7')]
+### rc=0 durée=1 s
+
+### lancement 1   [2026-12-06T22:32:16Z]
+2026/12/06 22:32:17 INFO mlflow.store.model_registry.abstract_store: Waiting up to 300 seconds for model version to finish creation. Model name: cryptosentinel_pump_dump, version 5
+[cryptosentinel-pump-dump] cryptosentinel_pump_dump v5 (run 8ca0d451, modèle=random_forest) -> Staging | NON PROMU : pr_auc=0.567959 ne bat pas la prod (0.567959)
+[cryptosentinel-volatility] cryptosentinel_volatility v1 (run 856da0a7, modèle=random_forest) -> Production | déjà en Production (aucun changement)
+### rc=0 durée=1 s
+
+### Registry après lancement 1   [2026-12-06T22:32:17Z]
+cryptosentinel_pump_dump [(1, 'Production', '1430bc7c'), (2, 'Staging', '977a36a4'), (3, 'Staging', '6bb1124a'), (4, 'Staging', 'c9bd1d39'), (5, 'Staging', '8ca0d451')]
+cryptosentinel_volatility [(1, 'Production', '856da0a7')]
+### rc=0 durée=1 s
+
+### lancement 2   [2026-12-06T22:32:18Z]
+[cryptosentinel-pump-dump] cryptosentinel_pump_dump v5 (run 8ca0d451, modèle=random_forest) -> Staging | NON PROMU : pr_auc=0.567959 ne bat pas la prod (0.567959)
+[cryptosentinel-volatility] cryptosentinel_volatility v1 (run 856da0a7, modèle=random_forest) -> Production | déjà en Production (aucun changement)
+### rc=0 durée=2 s
+
+### Registry après lancement 2 (doit être identique)   [2026-12-06T22:32:20Z]
+cryptosentinel_pump_dump [(1, 'Production', '1430bc7c'), (2, 'Staging', '977a36a4'), (3, 'Staging', '6bb1124a'), (4, 'Staging', 'c9bd1d39'), (5, 'Staging', '8ca0d451')]
+cryptosentinel_volatility [(1, 'Production', '856da0a7')]
+### rc=0 durée=0 s
+

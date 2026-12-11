@@ -1,0 +1,32 @@
+# Provisioning automatique des sources de données Grafana (CryptoSentinel — Membre 3).
+# Les identifiants PostgreSQL sont injectés par variables d'environnement ($POSTGRES_USER / $POSTGRES_PASSWORD).
+
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false
+    jsonData:
+      httpMethod: POST
+      timeInterval: "15s"
+
+  - name: CryptoSentinel Postgres
+    uid: cryptosentinel_postgres
+    type: postgres
+    access: proxy
+    url: postgres:5432
+    user: $POSTGRES_USER
+    isDefault: false
+    editable: false
+    secureJsonData:
+      password: $POSTGRES_PASSWORD
+    jsonData:
+      database: analytics_db
+      sslmode: disable
+      postgresVersion: 1600
+      timescaledb: false

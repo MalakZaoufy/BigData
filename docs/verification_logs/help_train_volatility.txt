@@ -1,0 +1,14 @@
+### src/ml/train_volatility.py --help   [2026-12-06T22:22:48Z]
+usage: train_volatility.py [-h] [--train-frac TRAIN_FRAC] [--folds FOLDS]
+                           [--seed SEED] [--git-commit GIT_COMMIT] [--quick]
+
+optional arguments:
+  -h, --help            show this help message and exit
+  --train-frac TRAIN_FRAC
+                        fraction du train réel utilisée (RAM : 735 k lignes)
+  --folds FOLDS
+  --seed SEED
+  --git-commit GIT_COMMIT
+  --quick
+### rc=0 durée=0 s
+

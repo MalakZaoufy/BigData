@@ -30,12 +30,14 @@ services:
       - cryptosentinel-net
 
   minio:
-    image: minio/minio:latest
+    build: ./docker/minio
+    image: cryptosentinel-minio:1.0
     container_name: cs-minio
     profiles: ["core", "mlops", "all"]
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      MC_HOST_local: http://localhost:9000
     command: server /data --console-address ":9001"
     ports:
       - "9000:9000"
@@ -52,7 +54,7 @@ services:
       - cryptosentinel-net
 
   minio-init:
-    image: minio/minio:latest
+    image: cryptosentinel-minio:1.0
     container_name: cs-minio-init
     profiles: ["core", "mlops", "all"]
     depends_on:
@@ -139,7 +141,26 @@ services:
     mem_limit: 512m
     networks:
       - cryptosentinel-net
-
+  binance-ingestor:
+    build:
+      context: ./services/binance_ingestor
+      dockerfile: Dockerfile
+    image: cryptosentinel-binance-ingestor:1.0
+    container_name: cs-binance-ingestor
+    profiles: ["core", "stream", "all"]
+    depends_on:
+      - kafka
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      BINANCE_SYMBOLS: ${BINANCE_SYMBOLS}
+      ORDERBOOK_THROTTLE_SEC: "1.0"
+    volumes:
+      - ./scripts:/app/scripts
+    restart: unless-stopped
+    mem_limit: 256m
+    networks:
+      - cryptosentinel-net
+      
   spark-master:
     build:
       context: ./docker/spark
@@ -153,6 +174,12 @@ services:
       SPARK_MASTER_PORT: 7077
       SPARK_MASTER_WEBUI_PORT: 8080
       RGPD_SALT: ${RGPD_SALT}
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      MLFLOW_S3_ENDPOINT_URL: http://minio:9000
+      AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER}
+      AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
       - "7077:7077"
       - "8081:8080"
@@ -161,6 +188,8 @@ services:
       - ./scripts:/opt/spark-apps/scripts
       - ./great_expectations:/opt/spark-apps/great_expectations
       - ./data:/opt/spark-apps/data
+      - ./tests:/opt/spark-apps/tests
+      - ./sql:/opt/spark-apps/sql
     mem_limit: 1536m
     networks:
       - cryptosentinel-net
@@ -179,11 +208,19 @@ services:
       SPARK_WORKER_CORES: 2
       SPARK_WORKER_MEMORY: 2g
       RGPD_SALT: ${RGPD_SALT}
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      MLFLOW_S3_ENDPOINT_URL: http://minio:9000
+      AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER}
+      AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
       - ./src:/opt/spark-apps/src
       - ./scripts:/opt/spark-apps/scripts
       - ./great_expectations:/opt/spark-apps/great_expectations
       - ./data:/opt/spark-apps/data
+      - ./tests:/opt/spark-apps/tests
+      - ./sql:/opt/spark-apps/sql
     mem_limit: 2560m
     networks:
       - cryptosentinel-net
@@ -213,7 +250,7 @@ services:
       --host 0.0.0.0 --port 5000
       "
     ports:
-      - "5000:5000"
+      - "${MLFLOW_HOST_PORT:-5000}:5000"
     mem_limit: 768m
     networks:
       - cryptosentinel-net

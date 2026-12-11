@@ -1,0 +1,17 @@
+01_pytest	OK	14
+02_counts_avant	OK	24
+03_batch_gold	OK	56
+04_prepare_ml	OK	49
+05_train_pump_dump	OK	192
+06_train_volatility	OK	279
+07_promote_models	OK	2
+08_speed_et_demo	OK	499
+09_reconcile	OK	52
+10_verify_reconcile	OK	45
+11_cube	OK	74
+12_olap	OK	45
+13_sync_postgres	OK	41
+14_counts_apres_run1	OK	50
+15_batch_gold_rerun	OK	88
+16_sync_rerun	OK	42
+17_counts_apres_rerun	OK	46

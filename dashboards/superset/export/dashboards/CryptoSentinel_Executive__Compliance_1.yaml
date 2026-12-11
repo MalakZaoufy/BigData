@@ -1,0 +1,370 @@
+dashboard_title: CryptoSentinel Executive & Compliance
+description: null
+css: null
+slug: cryptosentinel-executive-compliance
+certified_by: null
+certification_details: null
+published: true
+uuid: 34c4cfdf-db12-4862-b8bb-b220cc231839
+position:
+  DASHBOARD_VERSION_KEY: v2
+  ROOT_ID:
+    type: ROOT
+    id: ROOT_ID
+    children:
+    - GRID_ID
+  HEADER_ID:
+    type: HEADER
+    id: HEADER_ID
+    meta:
+      text: CryptoSentinel Executive & Compliance
+  GRID_ID:
+    type: GRID
+    id: GRID_ID
+    children:
+    - ROW-1
+    - ROW-2
+    - ROW-3
+    - ROW-4
+    - ROW-N-ATQJ3KR5
+    parents:
+    - ROOT_ID
+  ROW-1:
+    type: ROW
+    id: ROW-1
+    children:
+    - CHART-KPI1
+    - CHART-KPI2
+    - CHART-KPI3
+    - CHART-KPI4
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    meta:
+      background: BACKGROUND_TRANSPARENT
+  ROW-2:
+    type: ROW
+    id: ROW-2
+    children:
+    - CHART-HEATMAP
+    - CHART-TOP
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    meta:
+      background: BACKGROUND_TRANSPARENT
+  ROW-3:
+    type: ROW
+    id: ROW-3
+    children:
+    - CHART-VOL
+    - CHART-TREND
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    meta:
+      background: BACKGROUND_TRANSPARENT
+  ROW-4:
+    type: ROW
+    id: ROW-4
+    children:
+    - CHART-TABLE
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    meta:
+      background: BACKGROUND_TRANSPARENT
+  CHART-KPI1:
+    type: CHART
+    id: CHART-KPI1
+    children: []
+    meta:
+      width: 3
+      height: 20
+      chartId: 1
+      sliceName: "KPI \u2014 Volume analys\xE9 (USDT)"
+  CHART-KPI2:
+    type: CHART
+    id: CHART-KPI2
+    children: []
+    meta:
+      width: 3
+      height: 20
+      chartId: 2
+      sliceName: "KPI \u2014 Alertes Pump & Dump"
+  CHART-KPI3:
+    type: CHART
+    id: CHART-KPI3
+    children: []
+    meta:
+      width: 3
+      height: 20
+      chartId: 3
+      sliceName: "KPI \u2014 Volatilit\xE9 moyenne (bps)"
+  CHART-KPI4:
+    type: CHART
+    id: CHART-KPI4
+    children: []
+    meta:
+      width: 3
+      height: 20
+      chartId: 4
+      sliceName: "KPI \u2014 Taux de qualit\xE9 GX (%)"
+  CHART-HEATMAP:
+    type: CHART
+    id: CHART-HEATMAP
+    children: []
+    meta:
+      width: 6
+      height: 48
+      chartId: 5
+      sliceName: "Heatmap \u2014 Manipulations par session \xD7 cat\xE9gorie (%)"
+  CHART-TOP:
+    type: CHART
+    id: CHART-TOP
+    children: []
+    meta:
+      width: 6
+      height: 48
+      chartId: 6
+      sliceName: "Top cryptomonnaies les plus risqu\xE9es"
+  CHART-VOL:
+    type: CHART
+    id: CHART-VOL
+    children: []
+    meta:
+      width: 6
+      height: 48
+      chartId: 7
+      sliceName: "Volatilit\xE9 pr\xE9dite vs r\xE9alis\xE9e (bps \u2014 hors \xE9\
+        chantillon)"
+  CHART-TREND:
+    type: CHART
+    id: CHART-TREND
+    children: []
+    meta:
+      width: 6
+      height: 48
+      chartId: 8
+      sliceName: "\xC9volution temporelle des alertes"
+  CHART-TABLE:
+    type: CHART
+    id: CHART-TABLE
+    children: []
+    meta:
+      width: 12
+      height: 50
+      chartId: 9
+      sliceName: Journal des incidents (exportable CSV)
+  ROW-N-ATQJ3KR5:
+    children:
+    - CHART-5S6CD9AX
+    - CHART-3CREU4A8
+    - CHART-1C1WJLD9
+    - CHART-ILTJ9QJQ
+    - CHART-BZ17AIAT
+    - CHART-KYJLNO6G
+    - CHART-4HM9IADP
+    - CHART-CEUPZB2F
+    - CHART-7V9W1AB5
+    id: ROW-N-ATQJ3KR5
+    meta:
+      '0': ROOT_ID
+      background: BACKGROUND_TRANSPARENT
+    type: ROW
+    parents:
+    - ROOT_ID
+    - GRID_ID
+  CHART-5S6CD9AX:
+    children: []
+    id: CHART-5S6CD9AX
+    meta:
+      chartId: 1
+      height: 50
+      sliceName: "KPI \u2014 Volume analys\xE9 (USDT)"
+      uuid: 6b184850-fa14-42a0-9b68-9086c0baf572
+      width: 4
+    type: CHART
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-N-ATQJ3KR5
+  CHART-3CREU4A8:
+    children: []
+    id: CHART-3CREU4A8
+    meta:
+      chartId: 8
+      height: 50
+      sliceName: "\xC9volution temporelle des alertes"
+      uuid: 17c129eb-5fbc-47e8-a949-be0ac9bb1d9c
+      width: 4
+    type: CHART
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-N-ATQJ3KR5
+  CHART-1C1WJLD9:
+    children: []
+    id: CHART-1C1WJLD9
+    meta:
+      chartId: 4
+      height: 50
+      sliceName: "KPI \u2014 Taux de qualit\xE9 GX (%)"
+      uuid: 6042fcde-0ed6-4288-bfd4-72fee0544cba
+      width: 4
+    type: CHART
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-N-ATQJ3KR5
+  CHART-ILTJ9QJQ:
+    children: []
+    id: CHART-ILTJ9QJQ
+    meta:
+      chartId: 2
+      height: 50
+      sliceName: "KPI \u2014 Alertes Pump & Dump"
+      uuid: aca4904c-ed17-4e5c-a6b2-83099f75eb78
+      width: 4
+    type: CHART
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-N-ATQJ3KR5
+  CHART-BZ17AIAT:
+    children: []
+    id: CHART-BZ17AIAT
+    meta:
+      chartId: 6
+      height: 50
+      sliceName: "Top cryptomonnaies les plus risqu\xE9es"
+      uuid: 30ddfec8-3e4b-4059-bccc-6b1b1421c21e
+      width: 4
+    type: CHART
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-N-ATQJ3KR5
+  CHART-KYJLNO6G:
+    children: []
+    id: CHART-KYJLNO6G
+    meta:
+      chartId: 3
+      height: 50
+      sliceName: "KPI \u2014 Volatilit\xE9 moyenne (bps)"
+      uuid: 24402160-d2e4-4228-a70e-24698028327c
+      width: 4
+    type: CHART
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-N-ATQJ3KR5
+  CHART-4HM9IADP:
+    children: []
+    id: CHART-4HM9IADP
+    meta:
+      chartId: 9
+      height: 50
+      sliceName: Journal des incidents (exportable CSV)
+      uuid: 3a73dfa2-5e8b-41ec-a4e8-e443657c62e9
+      width: 4
+    type: CHART
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-N-ATQJ3KR5
+  CHART-CEUPZB2F:
+    children: []
+    id: CHART-CEUPZB2F
+    meta:
+      chartId: 5
+      height: 50
+      sliceName: "Heatmap \u2014 Manipulations par session \xD7 cat\xE9gorie (%)"
+      uuid: 2e41f6f1-438c-4b37-838d-5b5cc3ec3893
+      width: 4
+    type: CHART
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-N-ATQJ3KR5
+  CHART-7V9W1AB5:
+    children: []
+    id: CHART-7V9W1AB5
+    meta:
+      chartId: 7
+      height: 50
+      sliceName: "Volatilit\xE9 pr\xE9dite vs r\xE9alis\xE9e (bps \u2014 hors \xE9\
+        chantillon)"
+      uuid: edab0638-fa4b-4319-8e41-754070dfb8ad
+      width: 4
+    type: CHART
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-N-ATQJ3KR5
+metadata:
+  timed_refresh_immune_slices: []
+  expanded_slices: {}
+  refresh_frequency: 0
+  color_scheme: supersetColors
+  cross_filters_enabled: true
+  native_filter_configuration:
+  - id: NATIVE_FILTER-ASSET
+    name: Actif
+    filterType: filter_select
+    targets:
+    - column:
+        name: symbol
+      datasetUuid: 45c03582-db40-4ec2-9c86-f85437193b2a
+    defaultDataMask:
+      extraFormData: {}
+      filterState: {}
+    controlValues:
+      enableEmptyFilter: false
+      multiSelect: true
+      searchAllOptions: false
+    cascadeParentIds: []
+    scope:
+      rootPath:
+      - ROOT_ID
+      excluded:
+      - 4
+    type: NATIVE_FILTER
+  - id: NATIVE_FILTER-CATEGORY
+    name: "Cat\xE9gorie"
+    filterType: filter_select
+    targets:
+    - column:
+        name: category
+      datasetUuid: 45c03582-db40-4ec2-9c86-f85437193b2a
+    defaultDataMask:
+      extraFormData: {}
+      filterState: {}
+    controlValues:
+      enableEmptyFilter: false
+      multiSelect: true
+      searchAllOptions: false
+    cascadeParentIds: []
+    scope:
+      rootPath:
+      - ROOT_ID
+      excluded:
+      - 4
+    type: NATIVE_FILTER
+  - id: NATIVE_FILTER-PERIOD
+    name: "P\xE9riode"
+    filterType: filter_time
+    targets:
+    - {}
+    defaultDataMask:
+      extraFormData: {}
+      filterState: {}
+    controlValues: {}
+    cascadeParentIds: []
+    scope:
+      rootPath:
+      - ROOT_ID
+      excluded:
+      - 4
+    type: NATIVE_FILTER
+version: 1.0.0

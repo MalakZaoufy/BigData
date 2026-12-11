@@ -1,0 +1,39 @@
+### lancement   [2026-12-06T22:26:28Z]
+[INFO] jeux de données : {'n_train': 77791, 'n_train_pos': 180, 'n_train_neg': 77611, 'w_pos': 216.086, 'w_neg': 0.50116, 'n_test': 194018, 'n_test_pos': 65, 'n_test_real_pos': 9}
+
+===== gbt : validation croisée (3 folds chronologiques) =====
+2026/12/06 22:28:08 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git SHA is not available. Error: Failed to initialize: Bad git executable.
+The git executable must be specified in one of the following ways:
+    - be included in your $PATH
+    - be set via $GIT_PYTHON_GIT_EXECUTABLE
+    - explicitly set via git.refresh(<full-path-to-git-executable>)
+
+All git commands will error until this is rectified.
+
+This initial message can be silenced or aggravated in the future by setting the
+$GIT_PYTHON_REFRESH environment variable. Use one of the following values:
+    - quiet|q|silence|s|silent|none|n|0: for no message or exception
+    - warn|w|warning|log|l|1: for a warning message (logging level CRITICAL, displayed by default)
+    - error|e|exception|raise|r|2: for a raised exception
+
+Example:
+    export GIT_PYTHON_REFRESH=quiet
+
+2026/12/06 22:28:16 WARNING mlflow.utils.environment: Encountered an unexpected error while inferring pip requirements (model URI: /tmp/tmp6uz6a1oi, flavor: spark). Fall back to return ['pyspark==3.5.3']. Set logging level to DEBUG to see the full traceback. 
+2026/12/06 22:28:16 INFO mlflow.tracking._tracking_service.client: 🏃 View run pump_dump_gbt at: http://mlflow:5000/#/experiments/2/runs/431651a23deb4a9aa8f935b637c29fae.
+2026/12/06 22:28:16 INFO mlflow.tracking._tracking_service.client: 🧪 View experiment at: http://mlflow:5000/#/experiments/2.
+
+===== random_forest : validation croisée (3 folds chronologiques) =====
+2026/12/06 22:28:50 WARNING mlflow.utils.environment: Encountered an unexpected error while inferring pip requirements (model URI: /tmp/tmp99pl1zr1, flavor: spark). Fall back to return ['pyspark==3.5.3']. Set logging level to DEBUG to see the full traceback. 
+2026/12/06 22:28:50 INFO mlflow.tracking._tracking_service.client: 🏃 View run pump_dump_random_forest at: http://mlflow:5000/#/experiments/2/runs/8ca0d4511a13421491007d261326c70a.
+2026/12/06 22:28:50 INFO mlflow.tracking._tracking_service.client: 🧪 View experiment at: http://mlflow:5000/#/experiments/2.
+
+===== RÉSUMÉ (test chronologique) =====
+gbt            cv_PR-AUC=0.725 | test PR-AUC all=0.493 real=0.290 synth=0.657 | real: P=0.11 R=0.89 F1=0.20 | 78s | run=431651a23deb4a9aa8f935b637c29fae
+   seuils (réel) : {0.3: (0.09, 0.89, 94), 0.5: (0.11, 0.89, 70), 0.7: (0.13, 0.89, 61), 0.9: (0.14, 0.78, 49)}
+random_forest  cv_PR-AUC=0.683 | test PR-AUC all=0.568 real=0.271 synth=0.605 | real: P=0.13 R=0.89 F1=0.23 | 29s | run=8ca0d4511a13421491007d261326c70a
+   seuils (réel) : {0.3: (0.08, 0.89, 104), 0.5: (0.13, 0.89, 61), 0.7: (0.21, 0.78, 33), 0.9: (0.3, 0.67, 20)}
+Règle de base (z>3 & buy>0.7) sur test réel : precision=0.000 rappel=0.000 alertes=2369
+[TIME] 140.2 s
+### rc=0 durée=143 s
+

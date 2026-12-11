@@ -1,0 +1,35 @@
+slice_name: "Volatilit\xE9 pr\xE9dite vs r\xE9alis\xE9e (bps \u2014 hors \xE9chantillon)"
+description: null
+certified_by: null
+certification_details: null
+viz_type: echarts_timeseries_line
+params:
+  x_axis: window_start
+  time_grain_sqla: P1D
+  metrics:
+  - expressionType: SQL
+    sqlExpression: AVG(realized_vol_bps)
+    label: "Volatilit\xE9 r\xE9alis\xE9e (bps)"
+    optionName: "metric_volatilit\xE9_r\xE9alis\xE9e_bps"
+  - expressionType: SQL
+    sqlExpression: AVG(predicted_vol_bps)
+    label: "Volatilit\xE9 pr\xE9dite (bps)"
+    optionName: "metric_volatilit\xE9_pr\xE9dite_bps"
+  adhoc_filters:
+  - clause: WHERE
+    expressionType: SIMPLE
+    subject: scored_out_of_sample
+    operator: ==
+    comparator: true
+  show_legend: true
+  markerEnabled: true
+  rich_tooltip: true
+  y_axis_format: ',.2f'
+  time_range: No filter
+  datasource: 1__table
+  viz_type: echarts_timeseries_line
+query_context: null
+cache_timeout: null
+uuid: edab0638-fa4b-4319-8e41-754070dfb8ad
+version: 1.0.0
+dataset_uuid: 45c03582-db40-4ec2-9c86-f85437193b2a

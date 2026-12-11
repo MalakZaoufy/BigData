@@ -1,0 +1,28 @@
+### lancement 1   [2026-12-06T22:35:07Z]
+[SYNC] analytics.gold_dim_asset : 7 lignes
+[SYNC] analytics.gold_dim_time : 2219 lignes
+[SYNC] analytics.gold_dim_risk_level : 3 lignes
+[SYNC] analytics.gold_fact_market_windows : 930485 lignes
+[SYNC] terminé. [TIME] 22.8 s
+### rc=0 durée=24 s
+
+### Postgres après lancement 1   [2026-12-06T22:35:31Z]
+index|4
+fact|930485
+doublons|0
+### rc=0 durée=3 s
+
+### lancement 2   [2026-12-06T22:35:34Z]
+[SYNC] analytics.gold_dim_asset : 7 lignes
+[SYNC] analytics.gold_dim_time : 2219 lignes
+[SYNC] analytics.gold_dim_risk_level : 3 lignes
+[SYNC] analytics.gold_fact_market_windows : 930485 lignes
+[SYNC] terminé. [TIME] 23.1 s
+### rc=0 durée=25 s
+
+### Postgres après lancement 2 (doit être identique)   [2026-12-06T22:35:59Z]
+index|4
+fact|930485
+doublons|0
+### rc=0 durée=0 s
+

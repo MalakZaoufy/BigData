@@ -1,0 +1,30 @@
+### src/ml/prepare_training_data.py --help   [2026-12-06T22:22:47Z]
+usage: prepare_training_data.py [-h] [--gold GOLD] [--out OUT]
+                                [--pump-return PUMP_RETURN] [--zscore ZSCORE]
+                                [--drawdown DRAWDOWN]
+                                [--horizon-min HORIZON_MIN]
+                                [--synthetic-train SYNTHETIC_TRAIN]
+                                [--synthetic-test SYNTHETIC_TEST]
+                                [--hard-negative-ratio HARD_NEGATIVE_RATIO]
+                                [--test-fraction TEST_FRACTION] [--seed SEED]
+
+Prépare gold/ml_training_set
+
+optional arguments:
+  -h, --help            show this help message and exit
+  --gold GOLD
+  --out OUT
+  --pump-return PUMP_RETURN
+  --zscore ZSCORE
+  --drawdown DRAWDOWN
+  --horizon-min HORIZON_MIN
+  --synthetic-train SYNTHETIC_TRAIN
+                        épisodes synthétiques dans la période train
+  --synthetic-test SYNTHETIC_TEST
+                        épisodes synthétiques dans la période test
+  --hard-negative-ratio HARD_NEGATIVE_RATIO
+                        part d'épisodes pump SANS dump
+  --test-fraction TEST_FRACTION
+  --seed SEED
+### rc=0 durée=0 s
+

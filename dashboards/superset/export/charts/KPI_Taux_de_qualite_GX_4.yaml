@@ -1,0 +1,29 @@
+slice_name: "KPI \u2014 Taux de qualit\xE9 GX (%)"
+description: null
+certified_by: null
+certification_details: null
+viz_type: big_number_total
+params:
+  metric:
+    expressionType: SQL
+    sqlExpression: AVG(success_percent)
+    label: "Qualit\xE9 GX (%)"
+    optionName: "metric_qualit\xE9_gx_pct"
+  adhoc_filters:
+  - clause: WHERE
+    expressionType: SIMPLE
+    subject: suite_name
+    operator: ==
+    comparator: __ALL__
+  header_font_size: 0.4
+  subheader_font_size: 0.15
+  subheader: "R\xE8gles Great Expectations valid\xE9es"
+  y_axis_format: ',.1f'
+  time_range: No filter
+  datasource: 3__table
+  viz_type: big_number_total
+query_context: null
+cache_timeout: null
+uuid: 6042fcde-0ed6-4288-bfd4-72fee0544cba
+version: 1.0.0
+dataset_uuid: 50d06b04-86d8-483f-8c85-d87c0e29b58a

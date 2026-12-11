@@ -1,0 +1,8 @@
+### Speed Layer : rafraîchissement atomique de serving.* (essai du 2026-12-06, arrêt par --run-seconds 230)
+[SPEED] modèles Production : pump_dump v1, volatility v1
+[SPEED] modèles Production chargés en 7.7s
+[SPEED] flux démarrés (trigger 10 seconds, watermark 30s)
+[SPEED] batch 0 : 40000 trades, 2 alertes, 33.1s | append=1.8 bars_agg=0.8 bars_merge=8.1 features_score=6.7 windows_merge=6.2 alerts_count=1.4 alerts_merge=4.9 jdbc=3.1
+[SPEED][WARN] copie JDBC échouée (le flux continue) :
+### copie JDBC interrompue à l'arrêt du job : 1 (attendu : arrêt pendant un micro-batch)
+### lignes dans Postgres après l'arrêt : latest_windows=562, latest_windows_stg=562, realtime_alerts=25 (requête psql du même essai)

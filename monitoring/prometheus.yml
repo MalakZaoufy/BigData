@@ -1,7 +1,31 @@
+# Configuration Prometheus — CryptoSentinel (Membre 3)
 global:
   scrape_interval: 15s
+  evaluation_interval: 15s
 
 scrape_configs:
   - job_name: "prometheus"
     static_configs:
       - targets: ["localhost:9090"]
+
+  - job_name: "docker-containers"
+    scrape_interval: 10s
+    static_configs:
+      - targets: ["docker-exporter:9108"]
+
+  - job_name: "kafka-exporter"
+    scrape_interval: 10s
+    static_configs:
+      - targets: ["kafka-exporter:9308"]
+
+  - job_name: "spark-master"
+    metrics_path: /metrics/master/prometheus
+    scrape_interval: 15s
+    static_configs:
+      - targets: ["spark-master:8080"]
+
+  - job_name: "spark-applications"
+    metrics_path: /metrics/prometheus
+    scrape_interval: 15s
+    static_configs:
+      - targets: ["spark-master:4040"]

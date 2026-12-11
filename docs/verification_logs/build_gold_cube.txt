@@ -1,0 +1,52 @@
+### lancement 1   [2026-12-06T22:32:20Z]
+/opt/spark-apps/src/analytics/../ml/registry_loader.py:17: FutureWarning: ``mlflow.tracking.client.MlflowClient.get_latest_versions`` is deprecated since 2.9.0. Model registry stages will be removed in a future major release. To learn more about the deprecation of model registry stages, see our migration guide here: https://mlflow.org/docs/latest/model-registry.html#migrating-from-stages
+  mv = MlflowClient().get_latest_versions(name, [stage])[0]
+/opt/spark-apps/src/analytics/../ml/registry_loader.py:17: FutureWarning: ``mlflow.tracking.client.MlflowClient.get_latest_versions`` is deprecated since 2.9.0. Model registry stages will be removed in a future major release. To learn more about the deprecation of model registry stages, see our migration guide here: https://mlflow.org/docs/latest/model-registry.html#migrating-from-stages
+  mv = MlflowClient().get_latest_versions(name, [stage])[0]
+[CUBE] modèles Production : pump_dump v1, volatility v1
+[CUBE] coupure hors échantillon : 2026-10-13 00:00:00
+
+[CUBE] gold_fact_market_windows : 930485 lignes
+[CUBE]   risk_key=1 : 872796 lignes
+[CUBE]   risk_key=2 : 46017 lignes
+[CUBE]   risk_key=3 : 11672 lignes
+[CUBE] alertes : 11672 | hors échantillon : 194645 fenêtres
+[TIME] 38.3 s
+### rc=0 durée=41 s
+
+### comptes après lancement 1   [2026-12-06T22:33:01Z]
+[COUNT] gold_market_windows lignes=928588 doublons=0
+[COUNT] gold_speed_windows lignes=2158 doublons=0
+[COUNT] gold_market_unified lignes=930485 doublons=0
+[COUNT] gold_fact_market_windows lignes=930485 doublons=0
+[COUNT] gold_realtime_alerts lignes=27 doublons=0
+[COUNT] ml_training_set lignes=934193 doublons=0
+[RESULT] OK
+### rc=0 durée=24 s
+
+### lancement 2   [2026-12-06T22:33:25Z]
+/opt/spark-apps/src/analytics/../ml/registry_loader.py:17: FutureWarning: ``mlflow.tracking.client.MlflowClient.get_latest_versions`` is deprecated since 2.9.0. Model registry stages will be removed in a future major release. To learn more about the deprecation of model registry stages, see our migration guide here: https://mlflow.org/docs/latest/model-registry.html#migrating-from-stages
+  mv = MlflowClient().get_latest_versions(name, [stage])[0]
+/opt/spark-apps/src/analytics/../ml/registry_loader.py:17: FutureWarning: ``mlflow.tracking.client.MlflowClient.get_latest_versions`` is deprecated since 2.9.0. Model registry stages will be removed in a future major release. To learn more about the deprecation of model registry stages, see our migration guide here: https://mlflow.org/docs/latest/model-registry.html#migrating-from-stages
+  mv = MlflowClient().get_latest_versions(name, [stage])[0]
+[CUBE] modèles Production : pump_dump v1, volatility v1
+[CUBE] coupure hors échantillon : 2026-10-13 00:00:00
+
+[CUBE] gold_fact_market_windows : 930485 lignes
+[CUBE]   risk_key=1 : 872796 lignes
+[CUBE]   risk_key=2 : 46017 lignes
+[CUBE]   risk_key=3 : 11672 lignes
+[CUBE] alertes : 11672 | hors échantillon : 194645 fenêtres
+[TIME] 44.2 s
+### rc=0 durée=46 s
+
+### comptes après lancement 2 (doivent être identiques)   [2026-12-06T22:34:11Z]
+[COUNT] gold_market_windows lignes=928588 doublons=0
+[COUNT] gold_speed_windows lignes=2158 doublons=0
+[COUNT] gold_market_unified lignes=930485 doublons=0
+[COUNT] gold_fact_market_windows lignes=930485 doublons=0
+[COUNT] gold_realtime_alerts lignes=27 doublons=0
+[COUNT] ml_training_set lignes=934193 doublons=0
+[RESULT] OK
+### rc=0 durée=31 s
+

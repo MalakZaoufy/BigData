@@ -1,0 +1,100 @@
+# ==============================================================================
+# Surcharges Membre 3 (Orchestration, BI, Monitoring, Gouvernance)
+# Fusionné automatiquement par Docker Compose avec docker-compose.yml (M1/M2).
+# Aucun secret en clair ici : toutes les valeurs sensibles sont lues depuis .env.
+# ==============================================================================
+
+services:
+  airflow:
+    build:
+      context: ./docker/airflow
+      dockerfile: Dockerfile
+    image: cryptosentinel-airflow:2.10.3
+    profiles: ["mlops", "viz", "all"]
+    environment:
+      AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW_SECRET_KEY}
+      AIRFLOW_ADMIN_USER: ${AIRFLOW_ADMIN_USER}
+      AIRFLOW_ADMIN_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD}
+      AIRFLOW_ADMIN_EMAIL: ${AIRFLOW_ADMIN_EMAIL}
+      # OpenLineage -> Marquez (gouvernance & lineage)
+      AIRFLOW__OPENLINEAGE__DISABLED: "false"
+      AIRFLOW__OPENLINEAGE__NAMESPACE: cryptosentinel
+      AIRFLOW__OPENLINEAGE__TRANSPORT: '{"type": "http", "url": "http://marquez-api:5001", "endpoint": "api/v1/lineage", "timeout": 5}'
+      # Variables utilisées par scripts/init_airflow_connections.sh (jamais en clair dans les scripts)
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    volumes:
+      # Socket Docker strictement limité au conteneur Airflow pour `docker exec cs-spark-master`
+      # (risques de sécurité et alternatives production documentés dans docs/governance_rgpd_rbac.md)
+      - /var/run/docker.sock:/var/run/docker.sock
+      # Lecture seule des résultats Great Expectations (pour le KPI taux de qualité GX)
+      - ./great_expectations:/opt/airflow/great_expectations:ro
+    command: >
+      bash -c "
+      airflow db migrate &&
+      (airflow users create --username \"$$AIRFLOW_ADMIN_USER\" --password \"$$AIRFLOW_ADMIN_PASSWORD\" --firstname Admin --lastname CryptoSentinel --role Admin --email \"$$AIRFLOW_ADMIN_EMAIL\" || true) &&
+      (airflow scheduler &) &&
+      exec airflow webserver
+      "
+
+  superset:
+    environment:
+      SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY}
+      SUPERSET_ADMIN_USER: ${SUPERSET_ADMIN_USER}
+      SUPERSET_ADMIN_PASSWORD: ${SUPERSET_ADMIN_PASSWORD}
+      SUPERSET_ADMIN_EMAIL: ${SUPERSET_ADMIN_EMAIL}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    command: >
+      /bin/sh -c "
+      superset db upgrade &&
+      (superset fab create-admin --username \"$$SUPERSET_ADMIN_USER\" --firstname Admin --lastname CryptoSentinel --email \"$$SUPERSET_ADMIN_EMAIL\" --password \"$$SUPERSET_ADMIN_PASSWORD\" || true) &&
+      superset init &&
+      /usr/bin/run-server.sh
+      "
+
+  grafana:
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GF_SECURITY_ADMIN_USER}
+      GF_SECURITY_ADMIN_PASSWORD: ${GF_SECURITY_ADMIN_PASSWORD}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
+  marquez-api:
+    environment:
+      MARQUEZ_CONFIG: /usr/src/app/marquez.cryptosentinel.yml
+    volumes:
+      - ./docker/marquez/marquez.yml:/usr/src/app/marquez.cryptosentinel.yml:ro
+
+  # ============================================================================
+  # Exporteurs Prometheus (Membre 3 — Monitoring Platform Health)
+  # ============================================================================
+  docker-exporter:
+    build:
+      context: ./monitoring/docker_exporter
+      dockerfile: Dockerfile
+    image: cryptosentinel-docker-exporter:1.0
+    container_name: cs-docker-exporter
+    profiles: ["viz", "all"]
+    volumes:
+      # Socket monté en lecture seule (:ro) pour relever CPU et RAM des conteneurs cs-*
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    mem_limit: 96m
+    restart: unless-stopped
+    networks:
+      - cryptosentinel-net
+
+  kafka-exporter:
+    image: danielqsj/kafka-exporter:v1.8.0
+    container_name: cs-kafka-exporter
+    profiles: ["core", "all"]
+    depends_on:
+      - kafka
+    command:
+      - "--kafka.server=kafka:9092"
+    mem_limit: 64m
+    restart: unless-stopped
+    networks:
+      - cryptosentinel-net
