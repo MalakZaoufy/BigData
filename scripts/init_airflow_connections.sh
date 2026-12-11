@@ -19,7 +19,7 @@ set -euo pipefail
 airflow connections delete spark_default >/dev/null 2>&1 || true
 airflow connections add spark_default \
   --conn-type spark \
-  --conn-host "spark://spark-master" \
+  --conn-host "spark-master" \
   --conn-port 7077
 
 # 2. MinIO S3 (Lakehouse Delta)
