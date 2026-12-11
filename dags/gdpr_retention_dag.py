@@ -13,7 +13,7 @@ from airflow.operators.bash import BashOperator
 from airflow.operators.python import PythonOperator
 from airflow.providers.postgres.hooks.postgres import PostgresHook
 
-from cryptosentinel_pipeline_dag import SPARK_POOL, alert_on_task_failure, build_spark_exec_cmd
+from common_dag_utils import SPARK_POOL, alert_on_task_failure, build_spark_exec_cmd
 
 logger = logging.getLogger(__name__)
 
