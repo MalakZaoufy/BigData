@@ -1,0 +1,52 @@
+"""Résultat uniforme des accès aux données : direct, instantané ou vide. Aucune exception ne remonte à l'interface."""
+import threading
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from typing import Any, Callable, Literal, Optional
+
+from app.data import snapshot
+
+
+@dataclass
+class Result:
+    data: Any = None
+    source: Literal["live", "snapshot", "empty"] = "empty"
+    as_of: Optional[datetime] = None
+    error: Optional[str] = None
+
+
+def _run_with_timeout(fn: Callable[[], Any], timeout_s: float) -> Any:
+    """Exécute fn dans un thread démon ; lève TimeoutError au-delà du délai (le thread n'est pas attendu)."""
+    box: dict = {}
+
+    def target():
+        try:
+            box["value"] = fn()
+        except BaseException as exc:  # noqa: BLE001 - remonté tel quel à l'appelant
+            box["error"] = exc
+
+    t = threading.Thread(target=target, daemon=True)
+    t.start()
+    t.join(timeout_s)
+    if t.is_alive():
+        raise TimeoutError("délai dépassé (%.1f s)" % timeout_s)
+    if "error" in box:
+        raise box["error"]
+    return box["value"]
+
+
+def with_fallback(name: str, live: Callable[[], Any], timeout_s: float = 3.0) -> Result:
+    """Source réelle (timeout court) -> dernier instantané -> vide. Ne lève jamais."""
+    try:
+        data = _run_with_timeout(live, timeout_s)
+        return Result(data=data, source="live", as_of=datetime.now(timezone.utc))
+    except Exception as exc:  # noqa: BLE001
+        err = "%s: %s" % (type(exc).__name__, str(exc)[:200])
+    try:
+        loaded = snapshot.load(name)
+    except Exception as exc:  # noqa: BLE001
+        return Result(error="%s ; instantané illisible (%s)" % (err, type(exc).__name__))
+    if loaded is None:
+        return Result(error="%s ; aucun instantané pour « %s »" % (err, name))
+    data, as_of = loaded
+    return Result(data=data, source="snapshot", as_of=as_of, error=err)
