@@ -33,10 +33,10 @@
 \newcommand{\titreprojet}{CryptoSentinel}
 \newcommand{\soustitre}{Détection en temps réel de manipulations de type \emph{pump \& dump} sur cryptomonnaies\\
 Architecture Lambda + Médaillon, apprentissage automatique et interface de supervision}
-\newcommand{\auteur}{Zakaria Khamlich \emph{(À COMPLÉTER : co-auteurs)}}
-\newcommand{\filiere}{Big Data \emph{(À COMPLÉTER : filière exacte)}}
-\newcommand{\encadrant}{\emph{À COMPLÉTER : nom de l'encadrant pédagogique}}
-\newcommand{\annee}{\emph{À COMPLÉTER : année universitaire}}
+\newcommand{\auteur}{Sara Hasnaoui\\ Malak Zaoufy\\ Zakaria Khamlich\\ \emph{(À COMPLÉTER : quatrième membre du groupe)}}
+\newcommand{\filiere}{IA / Data}
+\newcommand{\encadrant}{Fatima Ezzahra Mdarbi}
+\newcommand{\annee}{5\textsuperscript{e} année --- 2026--2027}
 \newcommand{\datedepot}{20 décembre 2026}
 
 \newcommand{\logoemsi}{%
@@ -97,7 +97,7 @@ Architecture Lambda + Médaillon, apprentissage automatique et interface de supe
 \rule{\linewidth}{1.2pt}
 \vfill
 \begin{tabular}{rl}
-\textbf{Réalisé par :} & \auteur\\[6pt]
+\textbf{Réalisé par :} & \begin{tabular}[t]{@{}l@{}}\auteur\end{tabular}\\[6pt]
 \textbf{Filière :} & \filiere\\[6pt]
 \textbf{Encadrant :} & \encadrant\\[6pt]
 \textbf{Année :} & \annee\\[6pt]
@@ -109,7 +109,9 @@ Architecture Lambda + Médaillon, apprentissage automatique et interface de supe
 
 % =============================== REMERCIEMENTS / RÉSUMÉ ===============================
 \section*{\color{emsi}Remerciements}
-\emph{À COMPLÉTER par l'auteur : remerciements à l'encadrant, à l'équipe (membres M1, M2, M3) et à l'établissement.}
+Nous remercions chaleureusement Fatima Ezzahra Mdarbi, notre encadrant pédagogique, pour son suivi, ses conseils et son exigence tout au long du projet.
+
+Nos remerciements vont aussi à l'École Marocaine des Sciences de l'Ingénieur et à l'ensemble du corps enseignant de la filière IA / Data pour la qualité de la formation, ainsi qu'à chacun des membres du groupe pour son investissement et la complémentarité des travaux : infrastructure et gouvernance, analytique et apprentissage automatique, orchestration et visualisation.
 
 \section*{\color{emsi}Résumé}
 CryptoSentinel surveille en continu les transactions de sept cryptomonnaies (BTC, ETH, SOL, XRP, DOGE, SHIB, PEPE) sur Binance afin de détecter les manipulations de type \emph{pump \& dump}. Le projet combine une architecture \textbf{Lambda} (couche batch, couche speed, couche de service) et une architecture \textbf{Médaillon} (Bronze, Silver, Gold) sur Delta Lake et MinIO, Kafka pour le transport, Spark pour le calcul, MLflow pour le suivi des modèles et PostgreSQL pour la couche de service.
@@ -156,7 +158,7 @@ Comment construire, avec des moyens limités (un ordinateur portable, 12~Go de R
 \end{itemize}
 
 \section{Organisation du travail}
-Le projet est réparti en trois lots. \textbf{M1} : infrastructure, ingestion Kafka, Bronze et Silver, qualité et gouvernance. \textbf{M2} : couche Gold, architecture Lambda (batch, speed, réconciliation), apprentissage automatique et cube OLAP. \textbf{M3} : orchestration (Airflow), visualisation (Superset, Grafana) et catalogue. L'interface Streamlit présentée au chapitre~\ref{chap:app} est une couche de présentation et de vérification transversale ; elle ne modifie aucun fichier de M1 ni de M3.
+Le projet est réalisé par un groupe de quatre étudiants (Sara Hasnaoui, Malak Zaoufy, Zakaria Khamlich et un quatrième membre) et réparti en trois lots. \textbf{M1} : infrastructure, ingestion Kafka, Bronze et Silver, qualité et gouvernance. \textbf{M2} : couche Gold, architecture Lambda (batch, speed, réconciliation), apprentissage automatique et cube OLAP. \textbf{M3} : orchestration (Airflow), visualisation (Superset, Grafana) et catalogue. L'interface Streamlit présentée au chapitre~\ref{chap:app} est une couche de présentation et de vérification transversale ; elle ne modifie aucun fichier de M1 ni de M3.
 
 \section{Plan du rapport}
 Le chapitre~2 rappelle les concepts utilisés. Le chapitre~3 décrit l'architecture. Le chapitre~4 traite des données et de l'apprentissage automatique. Le chapitre~5 présente l'interface. Le chapitre~6 rapporte la vérification de bout en bout du 20 décembre 2026. Le chapitre~7 discute les limites et les perspectives, puis une conclusion termine le rapport.
