@@ -1,0 +1,10 @@
+streamlit==1.68.0
+plotly==7.2.0
+pandas==3.1.2
+pyarrow==26.0.1
+psycopg2-binary==2.9.13
+requests==2.34.2
+deltalake==1.7.0
+kafka-python==3.0.13
+pytest==9.2.0
+ruff==0.17.8

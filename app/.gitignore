@@ -1,0 +1,4 @@
+# Exceptions locales au .gitignore racine (qui ignore data/ et *.parquet)
+!data/
+!snapshots/
+!snapshots/*.parquet

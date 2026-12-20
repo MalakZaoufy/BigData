@@ -1,0 +1,7 @@
+# Lint de l'application Streamlit (app/, tests/app). Lancer : app/.venv/bin/ruff check app tests/app --config app/ruff.toml
+line-length = 200
+target-version = "py311"
+extend-exclude = [".venv"]
+
+[lint]
+select = ["E", "F", "W", "B"]
