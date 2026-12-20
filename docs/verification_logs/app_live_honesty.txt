@@ -1,0 +1,3 @@
+Page Modèles vs MLflow : 24 runs, 601 valeurs de métriques comparées, 0 écart(s).
+Doc m2_metrics_source.md vs MLflow : 10 chiffres vérifiés, 0 écart(s).
+RÉSULTAT : TOUT CONCORDE

@@ -77,7 +77,13 @@ Sources : `docs/m2_metrics_source.md`.
 - **Qualité GX** : les 4 lignes `dev_preview` du 2026-12-13 sont conservées (suppression soumise à accord). La page affiche les lignes les plus récentes par suite, donc les vrais runs.
 - **Retard Kafka** : non affiché, car les offsets Bronze ne sont comparables à ceux du topic qu'au travers des checkpoints, que l'application ne lit pas.
 
-## 8. Reste à faire avant de conclure
+## 8. Preuves finales du 2026-12-20 (réalisées)
+
+- 129 tests passent, `ruff` propre ; 8 pages dans Chrome pile allumée : 0 exception, 0 erreur JS ; pile éteinte : 0 exception, bandeaux ambre datés 2026-12-20 21:56 UTC.
+- Contrôle d'honnêteté MLflow : 601 valeurs + 10 chiffres de la doc, 0 écart. 49 instantanés recapturés.
+- Second relevé de surveillance (317 fenêtres) : 26 contrôles, 18 OK, 1 WARN, 7 CRIT (PSI maximal 0,954, délai d'alerte p95 198 s).
+- Journaux : `docs/verification_logs/app_live_*.txt`. Rapport LaTeX : `docs/rapport_latex/`.
+- Ancienne liste « à confirmer » ci-dessous, conservée pour mémoire :
 
 À confirmer, non encore prouvé :
 

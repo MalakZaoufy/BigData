@@ -57,6 +57,40 @@ Désactivée par défaut. Pour l'activer : `ENABLE_DEMO_ACTIONS=1`, puis démarr
 
 Précision du détecteur de pump sur cas réels ≈ 0,13 (9 positifs réels), 84,1 % de positifs d'entraînement synthétiques, latence d'alerte 31 à 63 s pour une cible de 30 s, dérive PSI (max 2,70) de cause non établie, retard du batch lu sur le watermark réel.
 
+## État réel au 2026-12-20 (mesuré)
+
+| Page | Pile allumée + speed layer | Pile éteinte |
+|---|---|---|
+| 1 Vue d'ensemble | direct | instantané daté (sondes de services restent en direct) |
+| 2 Marché | direct (fenêtres de moins de ~2 min quand le speed tient son rythme, voir limites) | instantané |
+| 3 Alertes | direct | instantané |
+| 4 OLAP | direct | instantané |
+| 5 Modèles ML | direct (runs MLflow du 2026-12-06 : bandeau d'ancienneté) | instantané |
+| 6 Surveillance | direct (relevé du 2026-12-20) | instantané |
+| 7 Gouvernance | direct : vrais runs GX du 2026-12-20, lignage Marquez ; audit RGPD : journal du droit à l'oubli absent (voir ci-dessous) | instantané |
+| 8 Démo | direct si `ENABLE_DEMO_ACTIONS=1` | message de désactivation |
+
+Limites mesurées : micro-batchs du speed layer de 18 à 46 s pour un déclencheur de 10 s ; retard des fenêtres de 1,6 à 3,5 min ; latence de la démo 77 s (un essai, cible 30 s). Le journal `gdpr_audit_log` n'existe pas : il n'est créé que par `gdpr_right_to_be_forgotten.py`, qui supprime des données (DELETE + VACUUM(0), sans simulation) et n'a pas été exécuté. `gdpr_retention_log` existe (simulation `--dry-run`, rien supprimé).
+
+## Tout relancer en une séquence
+
+```bash
+cd "/Users/zakiii/Big Data /BigData"
+export MLFLOW_URL=http://localhost:5050        # ou MLFLOW_HOST_PORT=5050 dans .env (5000 = AirPlay)
+docker compose up -d postgres kafka minio minio-init spark-master spark-worker mlflow binance-ingestor
+docker compose --profile governance up -d marquez-api marquez-web
+# un job Spark à la fois : docker exec cs-spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 \
+#   --driver-memory 768m --executor-memory 1g --total-executor-cores 2 <script>
+# Durées mesurées : bronze_stream_writer ~40 s · bronze_to_silver 50 s · batch_gold_job 45 s · reconcile_gold_view 23 s
+#   · build_gold_cube 38 s · sync_gold_to_postgres 20 s · validate_silver_entry 25 s · monitor_pipeline 18-21 s
+#   · speed_streaming_job.py --warmup-minutes 60 --checkpoint-suffix <neuf> (continu ; rediriger la sortie dans un fichier)
+app/.venv/bin/python src/governance/export_gx_metrics.py   # avec PG_HOST=localhost et les variables du .env
+app/.venv/bin/python src/governance/openlineage_emitter.py --marquez-url http://localhost:5001
+app/.venv/bin/streamlit run app/main.py
+```
+
+À l'arrêt : `docker stop <conteneurs>` (jamais `down -v` ni `volume prune`). L'ingestor écrit en continu : surveiller `df -h /`.
+
 ## Dépannage
 
 - **Les vues affichent « AUCUNE DONNÉE »** : source éteinte et pas d'instantané. Allumer la stack ou lancer la capture.

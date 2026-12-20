@@ -1,0 +1,36 @@
+Vérification des pages — stack ÉTEINTE — 2026-12-20 22:00:49 UTC
+Cibles : postgres=localhost:5432 mlflow=http://localhost:5000 marquez=http://localhost:5001 minio=http://localhost:9000 kafka=localhost:29092 (aucun identifiant affiché)
+
+[OK] 1_vue_ensemble (4.5 s) — 6 éléments markdown, 3 tableaux, 5 métriques
+   bandeau  EN DIRECT: EN DIRECT · mis à jour à 22:00:50
+   bandeau  INSTANTANÉ: DONNÉES DU 2026-12-20 21:56 UTC (source hors ligne)
+   bandeau  INSTANTANÉ: DONNÉES DU 2026-12-20 21:56 UTC (source hors ligne) · dernière donnée du 2026-12-20 21:55 UTC
+
+[OK] 2_marche_direct (0.2 s) — 9 éléments markdown, 0 tableaux, 0 métriques
+   bandeau  INSTANTANÉ: DONNÉES DU 2026-12-20 21:56 UTC (source hors ligne) · dernière donnée du 2026-12-20 21:55 UTC
+
+[OK] 3_alertes (0.1 s) — 5 éléments markdown, 1 tableaux, 11 métriques
+   bandeau  INSTANTANÉ: DONNÉES DU 2026-12-20 21:56 UTC (source hors ligne) · dernière donnée du 2026-12-20 21:46 UTC
+   bandeau  INSTANTANÉ: DONNÉES DU 2026-12-20 21:56 UTC (source hors ligne)
+
+[OK] 4_analyse_olap (0.1 s) — 6 éléments markdown, 4 tableaux, 0 métriques
+   bandeau  INSTANTANÉ: DONNÉES DU 2026-12-20 21:56 UTC (source hors ligne)
+   bandeau  INSTANTANÉ: DONNÉES DU 2026-12-20 21:56 UTC (source hors ligne) · dernière donnée du 2026-12-20 20:44 UTC
+
+[OK] 5_modeles_ml (0.1 s) — 6 éléments markdown, 3 tableaux, 4 métriques
+   bandeau  INSTANTANÉ: DONNÉES DU 2026-12-20 21:56 UTC (source hors ligne)
+   bandeau  INSTANTANÉ: DONNÉES DU 2026-12-20 21:56 UTC (source hors ligne) · dernière donnée du 2026-12-06 22:28 UTC
+
+[OK] 6_surveillance (0.1 s) — 33 éléments markdown, 0 tableaux, 7 métriques
+   bandeau  INSTANTANÉ: DONNÉES DU 2026-12-20 21:56 UTC (source hors ligne) · dernière donnée du 2026-12-20 21:50 UTC
+
+[OK] 7_gouvernance (0.5 s) — 7 éléments markdown, 3 tableaux, 1 métriques
+   bandeau  INSTANTANÉ: DONNÉES DU 2026-12-20 21:56 UTC (source hors ligne) · dernière donnée du 2026-12-20 20:50 UTC
+   bandeau  INSTANTANÉ: DONNÉES DU 2026-12-20 21:55 UTC (source hors ligne)
+   bandeau  INSTANTANÉ: DONNÉES DU 2026-12-20 21:56 UTC (source hors ligne)
+   bandeau  VIDE: AUCUNE DONNÉE · OSError: Kernel error -&gt; Generic S3 error ↳ Error performing GET http://localhost:9000/lake
+
+[OK] 8_demo (0.2 s) — 1 éléments markdown, 1 tableaux, 2 métriques
+   (aucun bandeau : page sans source ou arrêtée avant)
+
+RÉSULTAT : 0 page(s) en erreur sur 8
