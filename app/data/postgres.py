@@ -68,6 +68,15 @@ def fetch_alerts(hours: int = 24, symbols: Sequence[str] = SYMBOLS, levels: Sequ
     return r
 
 
+def fetch_window_features(symbol: str, window_start) -> Result:
+    """Features de la fenêtre d'une alerte (si elle est encore dans serving.latest_windows : dernières 120 min)."""
+    if symbol not in SYMBOLS:
+        return Result(error="symbole inconnu")
+    sql = ("SELECT symbol, window_start, close, return_1m, return_5m, volume_zscore_30m, buy_pressure_ratio, realized_vol_15m, avg_orderbook_imbalance, pump_score "
+           "FROM serving.latest_windows WHERE symbol = %s AND window_start = %s")
+    return with_fallback("window_features_%s_%s" % (symbol, pd.Timestamp(window_start).strftime("%Y%m%d%H%M")), lambda: query(sql, (symbol, pd.Timestamp(window_start).to_pydatetime())))
+
+
 def fetch_alert_delay(live_max_s: int = 300) -> Result:
     """Délai de détection : seules les alertes « live » (délai <= live_max_s) comptent ; les autres sont des rejeux (docs/m2_surveillance.md)."""
     sql = ("WITH d AS (SELECT extract(epoch FROM created_at - window_start) AS delay FROM serving.realtime_alerts "

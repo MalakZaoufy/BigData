@@ -100,3 +100,12 @@ def test_olap_filter_is_parametrised(monkeypatch):
     calls.clear()
     postgres.fetch_olap_cube(oos_only=False)
     assert "scored_out_of_sample" not in calls[0][0]
+
+
+def test_window_features_params_and_unknown_symbol(monkeypatch):
+    calls = _capture(monkeypatch, pd.DataFrame({"window_start": [pd.Timestamp("2026-12-13 17:01:00")]}))
+    r = postgres.fetch_window_features("PEPEUSDT", pd.Timestamp("2026-12-13 17:01:00"))
+    sql, params = calls[0]
+    assert "PEPEUSDT" not in sql and params[0] == "PEPEUSDT" and r.source == "live"
+    calls.clear()
+    assert postgres.fetch_window_features("EVIL", pd.Timestamp("2026-12-13")).source == "empty" and calls == []
