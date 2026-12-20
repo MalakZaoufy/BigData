@@ -1,0 +1,35 @@
+Vérification des pages — stack ALLUMÉE — 2026-12-20 20:25:18 UTC
+Cibles : postgres=localhost:5432 mlflow=http://localhost:5050 marquez=http://localhost:5001 minio=http://localhost:9000 kafka=localhost:29092 (aucun identifiant affiché)
+
+[OK] 1_vue_ensemble (1.4 s) — 5 éléments markdown, 3 tableaux, 3 métriques
+   bandeau  EN DIRECT: EN DIRECT · mis à jour à 20:25:19
+   bandeau  EN DIRECT: EN DIRECT · mis à jour à 20:25:20
+
+[OK] 2_marche_direct (0.2 s) — 9 éléments markdown, 0 tableaux, 0 métriques
+   bandeau  EN DIRECT: EN DIRECT · mis à jour à 20:25:20 ·
+
+[OK] 3_alertes (0.1 s) — 5 éléments markdown, 1 tableaux, 11 métriques
+   bandeau  EN DIRECT: EN DIRECT · mis à jour à 20:25:20 ·
+   bandeau  EN DIRECT: EN DIRECT · mis à jour à 20:25:20
+
+[OK] 4_analyse_olap (0.8 s) — 6 éléments markdown, 4 tableaux, 0 métriques
+   bandeau  EN DIRECT: EN DIRECT · mis à jour à 20:25:21
+   bandeau  EN DIRECT: EN DIRECT · mis à jour à 20:25:21 ·
+
+[OK] 5_modeles_ml (0.1 s) — 6 éléments markdown, 3 tableaux, 4 métriques
+   bandeau  EN DIRECT: EN DIRECT · mis à jour à 20:25:21
+   bandeau  EN DIRECT: EN DIRECT · mis à jour à 20:25:21 ·
+
+[OK] 6_surveillance (0.1 s) — 33 éléments markdown, 0 tableaux, 7 métriques
+   bandeau  EN DIRECT: EN DIRECT · mis à jour à 20:25:21 ·
+
+[OK] 7_gouvernance (0.3 s) — 5 éléments markdown, 2 tableaux, 0 métriques
+   bandeau  EN DIRECT: EN DIRECT · mis à jour à 20:25:21 ·
+   bandeau  VIDE: AUCUNE DONNÉE · ConnectionError: HTTPConnectionPool(host=&#x27;localhost&#x27;, port=5001): Max retries exceed
+   bandeau  VIDE: AUCUNE DONNÉE · TableNotFoundError: No table version found. ; aucun instantané pour « gdpr_gold_gdpr_audit_log
+   bandeau  VIDE: AUCUNE DONNÉE · TableNotFoundError: No table version found. ; aucun instantané pour « gdpr_gold_gdpr_retention
+
+[OK] 8_demo (0.1 s) — 1 éléments markdown, 1 tableaux, 2 métriques
+   (aucun bandeau : page sans source ou arrêtée avant)
+
+RÉSULTAT : 0 page(s) en erreur sur 8

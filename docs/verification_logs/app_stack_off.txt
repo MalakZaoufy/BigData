@@ -1,0 +1,35 @@
+Vérification des pages — stack ÉTEINTE — 2026-12-20 20:32:47 UTC
+Cibles : postgres=localhost:5432 mlflow=http://localhost:5050 marquez=http://localhost:5001 minio=http://localhost:9000 kafka=localhost:29092 (aucun identifiant affiché)
+
+[OK] 1_vue_ensemble (7.2 s) — 5 éléments markdown, 3 tableaux, 3 métriques
+   bandeau  EN DIRECT: EN DIRECT · mis à jour à 20:32:47
+   bandeau  EN DIRECT: EN DIRECT · mis à jour à 20:32:48
+   bandeau  INSTANTANÉ: DONNÉES DU 2026-12-20 20:08 UTC (source hors ligne)
+
+[OK] 2_marche_direct (0.2 s) — 9 éléments markdown, 0 tableaux, 0 métriques
+   bandeau  INSTANTANÉ: DONNÉES DU 2026-12-20 20:08 UTC (source hors ligne) · dernière donnée du 2026-12-13 17:07 UTC
+
+[OK] 3_alertes (0.1 s) — 5 éléments markdown, 1 tableaux, 11 métriques
+   bandeau  INSTANTANÉ: DONNÉES DU 2026-12-20 20:08 UTC (source hors ligne) · dernière donnée du 2026-12-13 17:01 UTC
+   bandeau  INSTANTANÉ: DONNÉES DU 2026-12-20 20:08 UTC (source hors ligne)
+
+[OK] 4_analyse_olap (0.1 s) — 6 éléments markdown, 4 tableaux, 0 métriques
+   bandeau  INSTANTANÉ: DONNÉES DU 2026-12-20 20:08 UTC (source hors ligne)
+   bandeau  INSTANTANÉ: DONNÉES DU 2026-12-20 20:08 UTC (source hors ligne) · dernière donnée du 2026-12-13 17:07 UTC
+
+[OK] 5_modeles_ml (0.1 s) — 6 éléments markdown, 3 tableaux, 4 métriques
+   bandeau  INSTANTANÉ: DONNÉES DU 2026-12-20 20:08 UTC (source hors ligne)
+   bandeau  INSTANTANÉ: DONNÉES DU 2026-12-20 20:08 UTC (source hors ligne) · dernière donnée du 2026-12-06 22:28 UTC
+
+[OK] 6_surveillance (0.0 s) — 33 éléments markdown, 0 tableaux, 7 métriques
+   bandeau  INSTANTANÉ: DONNÉES DU 2026-12-20 20:08 UTC (source hors ligne) · dernière donnée du 2026-12-06 23:31 UTC
+
+[OK] 7_gouvernance (0.2 s) — 5 éléments markdown, 2 tableaux, 0 métriques
+   bandeau  INSTANTANÉ: DONNÉES DU 2026-12-20 20:08 UTC (source hors ligne) · dernière donnée du 2026-12-13 15:32 UTC
+   bandeau  VIDE: AUCUNE DONNÉE · ConnectionError: HTTPConnectionPool(host=&#x27;localhost&#x27;, port=5001): Max retries exceed
+   bandeau  VIDE: AUCUNE DONNÉE · OSError: Kernel error -&gt; Generic S3 error ↳ Error performing GET http://localhost:9000/lake
+
+[OK] 8_demo (0.2 s) — 1 éléments markdown, 1 tableaux, 2 métriques
+   (aucun bandeau : page sans source ou arrêtée avant)
+
+RÉSULTAT : 0 page(s) en erreur sur 8
