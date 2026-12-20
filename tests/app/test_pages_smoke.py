@@ -253,3 +253,54 @@ def test_governance_real_gx_not_flagged(monkeypatch):
 def test_governance_everything_down(monkeypatch):
     _patch_gov(monkeypatch, down=True)
     assert not run("7_gouvernance.py").exception
+
+
+# ---------- Démo ----------
+def _patch_demo(monkeypatch, enabled, running=True):
+    from app.data import demo_actions
+    if enabled:
+        monkeypatch.setenv("ENABLE_DEMO_ACTIONS", "1")
+    else:
+        monkeypatch.delenv("ENABLE_DEMO_ACTIONS", raising=False)
+    monkeypatch.setattr(demo_actions, "container_running", lambda: running)
+    calls = []
+
+    class P:
+        returncode = 0
+        stdout = ""
+        stderr = ""
+    monkeypatch.setattr(demo_actions.subprocess, "run", lambda argv, **kw: calls.append(list(argv)) or P())
+    monkeypatch.setattr(postgres, "fetch_alerts", lambda *a, **k: live(alerts()))
+    demo_actions._pending.clear()
+    demo_actions._state.update(running=False, finished=False, returncode=None, injected_at=None, symbol=None, tail="")
+    return calls
+
+
+def test_demo_disabled_by_default(monkeypatch):
+    calls = _patch_demo(monkeypatch, enabled=False)
+    at = run("8_demo.py")
+    assert not at.exception
+    assert all(b.disabled for b in at.button) and calls == []
+    assert "ENABLE_DEMO_ACTIONS" in " ".join(e.value for group in (at.markdown, at.info, at.warning) for e in group)
+    labels = " ".join(m.label for m in at.metric).lower()
+    assert "fenêtres comparées" in labels and "écart relatif max" in labels   # preuve de réconciliation affichée
+
+
+def test_demo_two_step_flow(monkeypatch):
+    calls = _patch_demo(monkeypatch, enabled=True)
+    at = run("8_demo.py")
+    assert not at.exception and calls == []
+    at.button(key="demo_prepare").click().run()
+    assert calls == [] and not at.exception          # étape 1 : rien n'est lancé
+    at.button(key="demo_confirm").click().run()
+    assert any(c[:3] == ["docker", "exec", "cs-binance-ingestor"] for c in calls)
+    n = len(calls)
+    at.run()
+    assert len(calls) == n                           # un rerun ne relance pas la démo
+
+
+def test_demo_container_down_blocks(monkeypatch):
+    calls = _patch_demo(monkeypatch, enabled=True, running=False)
+    at = run("8_demo.py")
+    assert not at.exception and calls == []
+    assert any("cs-binance-ingestor" in w.value for w in at.warning)
