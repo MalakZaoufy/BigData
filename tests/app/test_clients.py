@@ -165,3 +165,22 @@ def test_layer_volumes_one_missing_table_stays_live(monkeypatch, tmp_path):
     monkeypatch.setattr(delta_reader, "_table", table)
     r = delta_reader.fetch_layer_volumes()
     assert r.source == "live" and r.data["lignes"].isna().sum() == 1 and (r.data["lignes"].dropna() == 12).all()
+
+
+def test_table_stats_handles_generator_history(monkeypatch, tmp_path):
+    monkeypatch.setenv("SNAPSHOT_DIR", str(tmp_path))
+    import pyarrow as pa
+
+    class T:
+        def get_add_actions(self, flatten=True):
+            return pa.table({"num_records": [3, 4]})
+
+        def version(self):
+            return 9
+
+        def history(self, limit=None):
+            yield {"timestamp": 1765000000000}   # deltalake 1.x : générateur, non indexable
+
+    monkeypatch.setattr(delta_reader, "_table", lambda path: T())
+    r = delta_reader.fetch_table_stats("bronze/trades")
+    assert r.source == "live" and r.data["rows"] == 7 and r.data["version"] == 9 and r.data["last_commit"].startswith("2025-")

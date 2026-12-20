@@ -56,7 +56,7 @@ def fetch_table_stats(path: str) -> Result:
     def live():
         t = _table(path)
         acts = pa.table(t.get_add_actions(flatten=True)).to_pandas()
-        hist = t.history(1)
+        hist = list(t.history(1))  # deltalake 1.x renvoie un générateur
         ts = hist[0].get("timestamp") if hist else None
         return {"path": path, "rows": int(acts["num_records"].sum()), "version": t.version(), "files": int(len(acts)),
                 "last_commit": datetime.fromtimestamp(ts / 1000, tz=timezone.utc).isoformat() if ts else None}
