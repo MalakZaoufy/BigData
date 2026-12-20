@@ -1,12 +1,12 @@
 % =====================================================================
 % Rapport de projet académique — CryptoSentinel (EMSI, Big Data)
 % Compilation : tectonic rapport.tex     (ou : xelatex rapport.tex, deux fois)
-% LOGO : déposer le fichier officiel de l'EMSI sous docs/rapport_latex/logo_emsi.png (ou .jpg/.pdf)
+% LOGO : docs/rapport_latex/logo_emsi.png (téléchargé depuis emsi.ma) ; en-tête de toutes les pages sauf la page de garde (grand logo)
 % Les champs marqués « À COMPLÉTER » sont dans le bloc \newcommand ci-dessous.
 % =====================================================================
 \documentclass[12pt,a4paper,oneside]{report}
 
-\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage[a4paper,margin=2.3cm,top=3.2cm,headheight=1.6cm,headsep=0.7cm]{geometry}
 \usepackage{fontspec}
 \usepackage[french]{babel}
 \usepackage{graphicx}
@@ -40,13 +40,13 @@ Architecture Lambda + Médaillon, apprentissage automatique et interface de supe
 \newcommand{\datedepot}{20 décembre 2026}
 
 \newcommand{\logoemsi}{%
-  \IfFileExists{logo_emsi.png}{\includegraphics[height=2.4cm]{logo_emsi.png}}{%
+  \IfFileExists{logo_emsi.png}{\includegraphics[width=0.62\linewidth]{logo_emsi.png}}{%
   \IfFileExists{logo_emsi.jpg}{\includegraphics[height=2.4cm]{logo_emsi.jpg}}{%
   \IfFileExists{logo_emsi.pdf}{\includegraphics[height=2.4cm]{logo_emsi.pdf}}{%
   \fbox{\parbox{5.2cm}{\centering\bfseries\vspace{0.4cm}LOGO EMSI\\[2pt]\footnotesize(déposer \texttt{logo\_emsi.png}\\dans \texttt{docs/rapport\_latex/})\vspace{0.4cm}}}}}}}
 
 % ---------- Style ----------
-\definecolor{emsi}{HTML}{0B5394}
+\definecolor{emsi}{HTML}{078F3C}
 \definecolor{gris}{HTML}{555555}
 \definecolor{ok}{HTML}{1B7F3B}
 \definecolor{warn}{HTML}{B45F06}
@@ -59,12 +59,19 @@ Architecture Lambda + Médaillon, apprentissage automatique et interface de supe
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{6pt}
 \setstretch{1.1}
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{\small\textcolor{gris}{\titreprojet}}
-\fancyhead[R]{\small\textcolor{gris}{\leftmark}}
-\fancyfoot[C]{\thepage}
-\renewcommand{\headrulewidth}{0.4pt}
+\newcommand{\logoentete}{\IfFileExists{logo_emsi.png}{\includegraphics[height=1.15cm]{logo_emsi.png}}{\textbf{EMSI}}}
+\newcommand{\emsihf}{%
+  \fancyhf{}
+  \fancyhead[L]{\logoentete}
+  \fancyhead[R]{\small\textcolor{gris}{\titreprojet}\\[1pt]\footnotesize\textcolor{gris}{\leftmark}}
+  \fancyfoot[L]{\footnotesize\textcolor{gris}{Rapport de projet --- Big Data}}
+  \fancyfoot[R]{\footnotesize\textcolor{gris}{Page \thepage}}
+  \renewcommand{\headrulewidth}{0.8pt}
+  \renewcommand{\footrulewidth}{0.3pt}
+  \renewcommand{\headrule}{\hbox to\headwidth{\color{emsi}\leaders\hrule height \headrulewidth\hfill}}}
+\fancypagestyle{emsistyle}{\emsihf}
+\fancypagestyle{plain}{\emsihf}
+\pagestyle{emsistyle}
 \captionsetup{font=small,labelfont=bf}
 \lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,backgroundcolor=\color{black!3},columns=fullflexible,keepspaces=true}
 \newcommand{\figapp}[3]{%
