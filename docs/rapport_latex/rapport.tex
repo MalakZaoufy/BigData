@@ -1,0 +1,593 @@
+% =====================================================================
+% Rapport de projet académique — CryptoSentinel (EMSI, Big Data)
+% Compilation : tectonic rapport.tex     (ou : xelatex rapport.tex, deux fois)
+% LOGO : déposer le fichier officiel de l'EMSI sous docs/rapport_latex/logo_emsi.png (ou .jpg/.pdf)
+% Les champs marqués « À COMPLÉTER » sont dans le bloc \newcommand ci-dessous.
+% =====================================================================
+\documentclass[12pt,a4paper,oneside]{report}
+
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{fontspec}
+\usepackage[french]{babel}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\usepackage{setspace}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{./}{../screenshots/}{../screenshots/app/}}
+
+% ---------- Identité (À COMPLÉTER avant remise) ----------
+\newcommand{\titreprojet}{CryptoSentinel}
+\newcommand{\soustitre}{Détection en temps réel de manipulations de type \emph{pump \& dump} sur cryptomonnaies\\
+Architecture Lambda + Médaillon, apprentissage automatique et interface de supervision}
+\newcommand{\auteur}{Zakaria Khamlich \emph{(À COMPLÉTER : co-auteurs)}}
+\newcommand{\filiere}{Big Data \emph{(À COMPLÉTER : filière exacte)}}
+\newcommand{\encadrant}{\emph{À COMPLÉTER : nom de l'encadrant pédagogique}}
+\newcommand{\annee}{\emph{À COMPLÉTER : année universitaire}}
+\newcommand{\datedepot}{20 décembre 2026}
+
+\newcommand{\logoemsi}{%
+  \IfFileExists{logo_emsi.png}{\includegraphics[height=2.4cm]{logo_emsi.png}}{%
+  \IfFileExists{logo_emsi.jpg}{\includegraphics[height=2.4cm]{logo_emsi.jpg}}{%
+  \IfFileExists{logo_emsi.pdf}{\includegraphics[height=2.4cm]{logo_emsi.pdf}}{%
+  \fbox{\parbox{5.2cm}{\centering\bfseries\vspace{0.4cm}LOGO EMSI\\[2pt]\footnotesize(déposer \texttt{logo\_emsi.png}\\dans \texttt{docs/rapport\_latex/})\vspace{0.4cm}}}}}}}
+
+% ---------- Style ----------
+\definecolor{emsi}{HTML}{0B5394}
+\definecolor{gris}{HTML}{555555}
+\definecolor{ok}{HTML}{1B7F3B}
+\definecolor{warn}{HTML}{B45F06}
+\definecolor{bad}{HTML}{B3261E}
+\newcommand{\aconfirmer}[1]{\textcolor{warn}{\textbf{[à confirmer : #1]}}}
+\newcommand{\src}[1]{{\footnotesize\textcolor{gris}{(source : #1)}}}
+\titleformat{\chapter}[hang]{\bfseries\Huge\color{emsi}}{\thechapter}{0.6em}{}[\vspace{2pt}\titlerule]
+\titleformat{\section}{\bfseries\Large\color{emsi}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\bfseries\large\color{emsi}}{\thesubsection}{0.6em}{}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setstretch{1.1}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{gris}{\titreprojet}}
+\fancyhead[R]{\small\textcolor{gris}{\leftmark}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\captionsetup{font=small,labelfont=bf}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,backgroundcolor=\color{black!3},columns=fullflexible,keepspaces=true}
+\newcommand{\figapp}[3]{%
+  \begin{figure}[H]\centering
+  \includegraphics[width=\linewidth,height=0.34\textheight,keepaspectratio]{#1}
+  \caption{#2}\label{#3}\end{figure}}
+
+\begin{document}
+
+% =============================== PAGE DE GARDE ===============================
+\begin{titlepage}
+\centering
+{\logoemsi\par}
+\vspace{1.0cm}
+{\large\textcolor{gris}{École Marocaine des Sciences de l'Ingénieur}\par}
+\vspace{0.3cm}
+{\large Rapport de projet --- module Big Data\par}
+\vspace{1.6cm}
+\rule{\linewidth}{1.2pt}\\[0.4cm]
+{\fontsize{34}{40}\selectfont\bfseries\textcolor{emsi}{\titreprojet}\par}
+\vspace{0.4cm}
+{\Large\soustitre\par}
+\rule{\linewidth}{1.2pt}
+\vfill
+\begin{tabular}{rl}
+\textbf{Réalisé par :} & \auteur\\[6pt]
+\textbf{Filière :} & \filiere\\[6pt]
+\textbf{Encadrant :} & \encadrant\\[6pt]
+\textbf{Année :} & \annee\\[6pt]
+\textbf{Date de dépôt :} & \datedepot
+\end{tabular}
+\vfill
+{\small\textcolor{gris}{Dépôt Git : branche \texttt{zakaria-khamlich}. Tous les chiffres du rapport renvoient à une exécution réelle ou à une source citée (annexe~A).}\par}
+\end{titlepage}
+
+% =============================== REMERCIEMENTS / RÉSUMÉ ===============================
+\section*{\color{emsi}Remerciements}
+\emph{À COMPLÉTER par l'auteur : remerciements à l'encadrant, à l'équipe (membres M1, M2, M3) et à l'établissement.}
+
+\section*{\color{emsi}Résumé}
+CryptoSentinel surveille en continu les transactions de sept cryptomonnaies (BTC, ETH, SOL, XRP, DOGE, SHIB, PEPE) sur Binance afin de détecter les manipulations de type \emph{pump \& dump}. Le projet combine une architecture \textbf{Lambda} (couche batch, couche speed, couche de service) et une architecture \textbf{Médaillon} (Bronze, Silver, Gold) sur Delta Lake et MinIO, Kafka pour le transport, Spark pour le calcul, MLflow pour le suivi des modèles et PostgreSQL pour la couche de service.
+
+Deux modèles sont entraînés puis servis en production : un détecteur de pump \& dump (Random Forest, PR-AUC de test 0,568) et un prédicteur de volatilité à cinq minutes (Random Forest, RMSE 0,000600 contre 0,000637 pour la persistance naïve). L'évaluation est volontairement prudente : seuls 9 positifs réels figurent dans le test, la précision sur cas réels est de 13,1~\% pour un rappel de 88,9~\%, et 84,1~\% des positifs d'entraînement sont synthétiques.
+
+Ce rapport présente aussi une \textbf{interface Streamlit} de huit vues dont le principe directeur est l'honnêteté : chaque valeur affichée provient d'une requête réelle ou d'un instantané daté, et un bandeau indique en permanence si l'on voit du direct, un repli ou rien. Une exécution complète de la chaîne le 20 décembre 2026 a produit des données fraîches, de vrais rapports Great Expectations, un lignage Marquez et une alerte Rouge de démonstration. Elle a aussi mis en évidence des limites mesurées : micro-batchs du speed layer de 23 à 46 secondes pour un déclencheur de 10 secondes, retard de 1,6 à 3,5 minutes, et latence de démonstration de 77 secondes contre une cible de 30.
+
+\textbf{Mots-clés :} Big Data, architecture Lambda, Médaillon, Delta Lake, Spark Structured Streaming, Kafka, détection d'anomalies, \emph{pump \& dump}, MLflow, Great Expectations, OpenLineage, Streamlit.
+
+\section*{\color{emsi}Abstract}
+CryptoSentinel continuously monitors trades of seven cryptocurrencies on Binance to detect pump-and-dump manipulation. It combines a Lambda architecture (batch, speed and serving layers) with a Medallion layout (Bronze, Silver, Gold) on Delta Lake over MinIO, with Kafka, Spark, MLflow and PostgreSQL. A Random Forest detector reaches a test PR-AUC of 0.568, but only 9 real positives exist in the test set (precision 13.1\,\%, recall 88.9\,\%) and 84.1\,\% of training positives are synthetic. A Streamlit interface with eight views labels every value as live, snapshot or absent. A full end-to-end run on 20 December 2026 measured speed-layer micro-batches of 23--46\,s against a 10\,s trigger and a demonstration latency of 77\,s against a 30\,s target; these limits are reported as measured.
+
+\clearpage\setcounter{tocdepth}{1}\tableofcontents
+\clearpage\listoffigures
+\listoftables
+\clearpage
+
+% =============================== 1. INTRODUCTION ===============================
+\chapter{Introduction générale}
+
+\section{Contexte}
+Les marchés de cryptomonnaies sont ouverts en continu, peu régulés et très volatils. Les actifs de faible capitalisation, en particulier les \emph{memecoins}, y sont exposés aux manipulations de type \emph{pump \& dump} : un groupe achète massivement pour faire monter le prix, attire des acheteurs extérieurs, puis revend brutalement. Le phénomène est documenté dans la littérature \cite{kamps2018,xu2019}. Pour un opérateur de surveillance, l'enjeu est de signaler la phase de montée assez tôt pour agir, sans noyer les analystes sous de fausses alertes.
+
+Ce besoin est un cas typique de \emph{Big Data} : un flux continu de transactions (plusieurs centaines de milliers d'événements par jour), un historique à rejouer pour entraîner des modèles, des contraintes de latence et de qualité, et des exigences de gouvernance (données personnelles simulées, traçabilité, droit à l'oubli).
+
+\section{Problématique}
+Comment construire, avec des moyens limités (un ordinateur portable, 12~Go de RAM alloués à Docker), un pipeline qui :
+\begin{enumerate}[nosep]
+\item archive et nettoie un flux brut de façon fiable et rejouable ;
+\item calcule des indicateurs identiques pour l'historique et pour le temps réel, sans dupliquer la logique ;
+\item détecte un \emph{pump \& dump} avec un modèle dont on mesure honnêtement les limites ;
+\item surveille sa propre santé et sa qualité de données ;
+\item présente tout cela à un utilisateur sans jamais lui faire croire à du direct qui n'en est pas ?
+\end{enumerate}
+
+\section{Objectifs}
+\begin{itemize}[nosep]
+\item Mettre en œuvre l'architecture \textbf{Lambda} et le modèle \textbf{Médaillon} de bout en bout.
+\item Entraîner, comparer, promouvoir et servir deux modèles via MLflow.
+\item Fournir une couche analytique OLAP (schéma en étoile, \texttt{CUBE}, \texttt{ROLLUP}, \texttt{GROUPING SETS}).
+\item Mettre en place la qualité (Great Expectations), le lignage (OpenLineage / Marquez) et la conformité RGPD (étiquetage, rétention, droit à l'oubli).
+\item Réaliser une interface Streamlit de huit vues, vérifiable, qui expose les preuves et les limites.
+\end{itemize}
+
+\section{Organisation du travail}
+Le projet est réparti en trois lots. \textbf{M1} : infrastructure, ingestion Kafka, Bronze et Silver, qualité et gouvernance. \textbf{M2} : couche Gold, architecture Lambda (batch, speed, réconciliation), apprentissage automatique et cube OLAP. \textbf{M3} : orchestration (Airflow), visualisation (Superset, Grafana) et catalogue. L'interface Streamlit présentée au chapitre~\ref{chap:app} est une couche de présentation et de vérification transversale ; elle ne modifie aucun fichier de M1 ni de M3.
+
+\section{Plan du rapport}
+Le chapitre~2 rappelle les concepts utilisés. Le chapitre~3 décrit l'architecture. Le chapitre~4 traite des données et de l'apprentissage automatique. Le chapitre~5 présente l'interface. Le chapitre~6 rapporte la vérification de bout en bout du 20 décembre 2026. Le chapitre~7 discute les limites et les perspectives, puis une conclusion termine le rapport.
+
+% =============================== 2. CONCEPTS ===============================
+\chapter{Contexte et concepts}
+
+\section{Le \emph{pump \& dump}}
+Un \emph{pump \& dump} se caractérise par une hausse rapide du prix accompagnée d'un volume anormal et d'une forte pression acheteuse, suivie d'un repli. Cette signature est exploitée par des travaux de détection sur Telegram et sur les marchés d'actifs peu liquides \cite{kamps2018,xu2019}. Dans CryptoSentinel, le signal est défini à partir de la série des bougies d'une minute : rendement sur 5 minutes, z-score du volume sur 30 minutes, rapport achats/volume, puis repli ultérieur.
+
+\section{Architecture Lambda}
+L'architecture Lambda \cite{marz2015} sépare le calcul en trois couches : une couche \textbf{batch} qui recalcule tout l'historique de façon exacte, une couche \textbf{speed} qui traite les données récentes avec une faible latence, et une couche de \textbf{service} qui unifie les deux. Son défaut classique est la duplication de logique entre batch et streaming, critiquée dans \cite{kreps2014}, qui défend l'approche Kappa (un seul flux rejouable).
+
+CryptoSentinel conserve Lambda pour trois raisons liées au projet : l'historique de trois mois provient d'un export et non de Kafka ; l'entraînement et l'alerte ont des besoins de latence différents ; et la machine limite la mémoire. La duplication est supprimée en important, dans les deux couches, le même module de calcul des indicateurs.
+
+\section{Architecture Médaillon et Delta Lake}
+Le modèle Médaillon organise les données en couches de qualité croissante : \textbf{Bronze} (brut, tel que reçu de Kafka), \textbf{Silver} (validé, avec quarantaine des lignes invalides) et \textbf{Gold} (agrégats analytiques). Le stockage est assuré par Delta Lake \cite{armbrust2020} sur MinIO (compatible S3), ce qui apporte des transactions ACID, le \texttt{MERGE} idempotent, le voyage dans le temps et la suppression physique (\texttt{VACUUM}), utile pour le RGPD.
+
+\section{Évaluation en classes déséquilibrées}
+Dans le jeu de test, 65 fenêtres sur 194\,018 sont positives (environ 0,03~\%). Un classifieur qui répond toujours « normal » obtiendrait plus de 99,9~\% d'exactitude sans rien détecter. La mesure retenue est donc l'aire sous la courbe précision--rappel (PR-AUC), plus informative que la ROC-AUC quand les négatifs dominent \cite{davis2006}. La ROC-AUC du Random Forest vaut 0,9998 alors que sa précision sur cas réels est de 13~\% : c'est exactement le piège que la PR-AUC évite.
+
+\section{Suivi des modèles, qualité et lignage}
+MLflow \cite{zaharia2018} enregistre les expériences, les métriques et le Registry des modèles (versions, étapes \emph{Staging} et \emph{Production}). Great Expectations vérifie la qualité des données par suites de règles. OpenLineage, avec Marquez comme serveur, décrit le lignage (jobs, jeux de données, étiquettes). Le Règlement (UE) 2016/679 \cite{rgpd2016} impose notamment la limitation de la conservation (art.~5(1)(e)) et le droit à l'effacement (art.~17).
+
+% =============================== 3. ARCHITECTURE ===============================
+\chapter{Architecture et conception}
+
+\section{Vue d'ensemble}
+La figure~\ref{fig:archi} résume la chaîne. Binance alimente Kafka (deux topics : transactions et carnet d'ordres). Le Bronze archive Kafka ; le Silver valide ; le batch calcule le Gold historique ; le speed layer calcule en continu les fenêtres récentes et les alertes ; la vue unifiée recolle les deux ; le cube OLAP et PostgreSQL servent les consommateurs.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=7mm and 9mm,
+  box/.style={draw,rounded corners,align=center,minimum height=9mm,minimum width=22mm,font=\footnotesize,fill=emsi!8},
+  db/.style={draw,cylinder,shape border rotate=90,aspect=0.25,align=center,minimum height=10mm,font=\footnotesize,fill=orange!12},
+  arr/.style={-{Stealth[length=2mm]},thick}]
+\node[box] (bin) {Binance\\WebSocket};
+\node[box,right=of bin] (ing) {Ingestor};
+\node[db,right=of ing] (kaf) {Kafka};
+\node[box,above right=4mm and 12mm of kaf] (bro) {Bronze\\(Delta)};
+\node[box,right=of bro] (sil) {Silver\\+ quarantaine};
+\node[box,right=of sil] (bat) {Batch\\Gold};
+\node[box,below right=4mm and 12mm of kaf] (spd) {Speed\\(foreachBatch)};
+\node[box,below=of bat] (uni) {Vue unifiée\\+ cube OLAP};
+\node[db,right=14mm of uni] (pg) {PostgreSQL\\serving / analytics};
+\node[box,below=7mm of spd] (ml) {MLflow\\modèles Production};
+\node[box,right=14mm of pg,fill=green!12] (ui) {Interface\\Streamlit};
+\draw[arr] (bin)--(ing); \draw[arr] (ing)--(kaf);
+\draw[arr] (kaf)--(bro); \draw[arr] (bro)--(sil); \draw[arr] (sil)--(bat);
+\draw[arr] (kaf)--(spd); \draw[arr] (bat)--(uni); \draw[arr] (spd)--(uni);
+\draw[arr] (uni)--(pg); \draw[arr] (spd) to[bend left=10] (pg);
+\draw[arr] (ml)--(spd); \draw[arr] (pg)--(ui);
+\end{tikzpicture}
+\caption{Chaîne de traitement CryptoSentinel (Lambda + Médaillon). Le speed layer lit les modèles Production du Registry MLflow.}\label{fig:archi}
+\end{figure}
+
+\section{Pile technique et ports}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{lXl}\toprule
+\textbf{Brique} & \textbf{Rôle} & \textbf{Port local}\\\midrule
+Kafka & transport des transactions et du carnet & 29092\\
+MinIO + Delta Lake & stockage objet, tables Bronze/Silver/Gold & 9000\\
+Spark 3.5 (maître + 1 worker) & calcul batch et streaming (2 cœurs) & 8081 (UI)\\
+PostgreSQL & couche de service (\texttt{analytics}, \texttt{serving}) & 5432\\
+MLflow & expériences et Registry de modèles & 5050\\
+Marquez & catalogue de lignage OpenLineage & 5001\\
+Streamlit & interface de supervision & 8501 (défaut)\\\bottomrule
+\end{tabularx}
+\caption{Services du projet et ports locaux. MLflow est sur 5050 car AirPlay occupe 5000 sous macOS.}
+\end{table}
+
+\section{Ingestion, Bronze et Silver (lot M1)}
+Un ingestor lit le WebSocket Binance et publie dans Kafka. Le job \texttt{bronze\_stream\_writer.py} archive chaque message (clé, charge brute, métadonnées Kafka, horodatage d'ingestion) dans Delta. Le job \texttt{bronze\_to\_silver.py} type, valide et sépare les lignes rejetées vers une table de quarantaine. Lors de l'exécution du 20 décembre 2026, ce job a produit 654\,518 transactions valides (2 rejetées), 33\,198 carnets valides et 927\,360 bougies d'une minute propres, en 50 secondes.
+
+\section{Couche Gold, batch et speed}
+\subsection{Une seule définition des indicateurs}
+Les deux couches importent le même module \texttt{features\_engine.py} : \texttt{trades\_to\_bars\_1m} agrège en barres d'une minute et \texttt{compute\_features} calcule onze indicateurs. Les fenêtres sont fondées sur le temps (\texttt{rangeBetween} en secondes) et non sur les lignes, afin qu'une minute manquante ne décale pas les rendements. Les indicateurs n'utilisent que le passé et la minute courante.
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{lX}\toprule
+\textbf{Indicateur} & \textbf{Définition}\\\midrule
+\texttt{return\_1m,5m,15m} & $\mathrm{close}/\mathrm{close}(t-k)-1$, nul si la clôture exacte n'existe pas\\
+\texttt{volume\_zscore\_30m} & (volume $-$ moyenne) / écart-type sur les 30 minutes précédentes\\
+\texttt{trade\_count\_ratio} & nombre de trades / moyenne des 30 minutes précédentes\\
+\texttt{buy\_pressure\_ratio} & volume acheté preneur / volume (0,5 si volume nul)\\
+\texttt{realized\_vol\_15m} & écart-type de \texttt{return\_1m} sur 15 minutes\\
+\texttt{vwap\_deviation} & $\mathrm{close}/\mathrm{vwap}-1$ (écart relatif, comparable entre BTC et PEPE)\\
+\texttt{hour\_utc, session\_code, category\_code} & calendrier UTC et catégorie de l'actif\\\bottomrule
+\end{tabularx}
+\caption{Les onze indicateurs. \src{docs/rapport/section4\_analytics\_ml.md, §4.2}}
+\end{table}
+
+\subsection{Le speed layer}
+Structured Streaming n'accepte pas les fonctions de fenêtrage non temporelles nécessaires ici (\texttt{lag}, écart-type glissant sur lignes). Le job utilise donc \texttt{foreachBatch} : chaque micro-batch est traité comme un DataFrame ordinaire. À chaque micro-batch, il ajoute les trades à un tampon Delta, recalcule en entier les minutes touchées, calcule les indicateurs, applique les modèles Production, fusionne (\texttt{MERGE}) les fenêtres et les alertes, puis copie vers PostgreSQL. La déduplication à l'entrée repose sur un watermark de 30 secondes.
+
+\subsection{Règle d'alerte}
+Une fenêtre est signalée si $\texttt{pump\_score}\ge 0{,}5$ \emph{ou} si la règle $z_{\text{volume}}>3$ \emph{et} pression acheteuse $>0{,}7$ est vraie. Elle est \textbf{Rouge} si $\texttt{pump\_score}\ge 0{,}7$ ou si la règle est vraie avec un rendement à 5 minutes supérieur à 3~\%, et \textbf{Orange} sinon.
+
+\section{Réconciliation batch / speed}
+La vue \texttt{gold\_market\_unified} applique : le batch fait foi avant le watermark, le speed après,
+\[
+\text{unifié}=\text{batch}(t<w)\;\cup\;\text{speed}(t\ge w),
+\]
+où $w$ est le dernier \texttt{window\_start} traité par le batch. En cas de recouvrement, le batch est prioritaire. Au 6 décembre 2026, l'écart relatif maximal entre un même indicateur calculé en batch et en speed est de $1{,}588\times10^{-14}$, mais sur 10 fenêtres communes seulement : la preuve est cohérente et statistiquement faible \src{docs/m2\_metrics\_source.md, §5}.
+
+\section{Schéma en étoile et cube OLAP}
+La table de faits \texttt{gold\_fact\_market\_windows} contient une ligne par actif et par minute et référence trois dimensions : actif (symbole, catégorie Large Cap / Altcoin / Memecoin), temps (grain horaire, session de marché Asie, Europe, US, hors-séances) et niveau de risque (Normal, Volatilité élevée, Suspicion Pump \& Dump). Six requêtes utilisent \texttt{CUBE}, \texttt{ROLLUP}, \texttt{GROUPING SETS} et une fonction de fenêtrage \texttt{RANK}. Le 20 décembre 2026, le cube contenait 928\,602 faits (871\,022 Normal, 45\,932 Volatilité élevée, 11\,648 Suspicion) et 192\,762 fenêtres hors échantillon.
+
+% =============================== 4. ML ===============================
+\chapter{Données et apprentissage automatique}
+
+\section{Étiquetage sans fuite d'information}
+Le futur n'est utilisé qu'à un seul endroit, le module d'étiquetage ; un test vérifie qu'en modifiant le futur d'une série le label change mais aucun indicateur ne change. Le label \emph{pump \& dump} exige $\text{return}_{5m}>1{,}5\,\%$ et $z>3$, suivis dans les 15 minutes d'un repli de plus de 1~\% ; la cible de volatilité est l'écart-type des cinq prochains rendements d'une minute. Ces seuils (+1,5~\%, $z>3$, $-1$~\%, 15 min) sont calibrés sur les données : les seuils « de manuel » ne donnaient que 4 épisodes sur plus de 927\,000 fenêtres. Ce sont donc des labels \emph{heuristiques}, sans vérité terrain externe.
+
+\section{Rareté des positifs et épisodes synthétiques}
+Les données réelles ne contiennent que 39 fenêtres positives. Pour que le modèle apprenne un pump suivi d'un dump, 160 épisodes synthétiques sont fabriqués (120 pour l'entraînement, 40 pour le test) : un segment réel de 90 minutes reçoit un pump injecté, puis un dump (sauf 30~\% de « pump sans dump » qui servent de négatifs difficiles), et les indicateurs sont recalculés par le même code. On obtient 206 fenêtres positives synthétiques pour 39 réelles, soit \textbf{84,1~\% de positifs synthétiques}. Le risque de circularité est réel : le modèle apprend en partie ce que nous avons décidé d'appeler un pump.
+
+\section{Découpage chronologique}
+La coupure est le 13 octobre 2026 à 00:00 UTC. Les 15 minutes qui précèdent la coupure sont purgées du train (embargo), car leur label regarde dans la période de test. Seuls les négatifs réels du train sont sous-échantillonnés (10~\% conservés) ; le test garde sa distribution réelle. Le pipeline MLlib enchaîne \texttt{Imputer} (médiane), \texttt{VectorAssembler}, \texttt{StandardScaler} et le classifieur. La validation croisée utilise 3 blocs chronologiques avec la PR-AUC comme métrique.
+
+\section{Résultats : détecteur de pump \& dump}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{lcccc}\toprule
+\textbf{Modèle} & \textbf{PR-AUC CV} & \textbf{PR-AUC test (tous)} & \textbf{PR-AUC test (réels)} & \textbf{F1 réels}\\\midrule
+GBT & 0,725 & 0,493 & 0,290 & 0,203\\
+\textbf{Random Forest} & 0,683 & \textbf{0,568} & 0,271 & 0,229\\
+Règle de base ($z>3$, achats $>0{,}7$) & --- & --- & précision 0 / rappel 0 & ---\\\bottomrule
+\end{tabularx}
+\caption{Détecteur de pump \& dump. Test de 194\,018 fenêtres dont 65 positives (9 réelles, 56 synthétiques). \src{docs/m2\_metrics\_source.md, §1}}\label{tab:pump}
+\end{table}
+
+Le Random Forest est retenu car il bat le GBT sur la PR-AUC de test, bien que le GBT soit meilleur en validation croisée : le test est postérieur et jamais vu. La règle simple ne trouve aucun positif réel et émet 2\,369 alertes, ce qui justifie le modèle.
+
+\textbf{Sur les seuls positifs réels, les performances sont faibles.} Au seuil 0,5, la précision est de $0{,}131$ et le rappel de $0{,}889$ (8 positifs trouvés sur 9, 53 fausses alertes sur 192\,538 fenêtres réelles). Avec 9 positifs, ces valeurs sont très imprécises : elles ne permettent pas d'annoncer une performance en production. La PR-AUC « tous » est portée par les épisodes synthétiques.
+
+\section{Résultats : prédiction de volatilité}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{lccc}\toprule
+\textbf{Modèle} & \textbf{RMSE} & \textbf{MAE} & \textbf{R$^2$}\\\midrule
+Naïf (persistance 15 min) & 0,000645 & 0,000384 & 0,456\\
+Régression linéaire & 0,000614 & 0,000372 & 0,507\\
+GBT & 0,000611 & 0,000358 & 0,513\\
+\textbf{Random Forest} & \textbf{0,000609} & \textbf{0,000352} & \textbf{0,516}\\\bottomrule
+\end{tabularx}
+\caption{Volatilité à 5 minutes, rejeu du 6 décembre 2026. \src{docs/m2\_metrics\_source.md, §2}}\label{tab:vol}
+\end{table}
+Le Random Forest améliore le RMSE du modèle naïf d'environ 5,6~\% ($1-0{,}000609/0{,}000645$) : un gain réel mais modeste. Le modèle en Production (run \texttt{856da0a7}) a été évalué sur un test plus court, avec RMSE 0,000600 contre 0,000637 pour le naïf et R$^2$ 0,523 : les deux séries ne sont pas strictement comparables. Par catégorie, le RMSE vaut 0,000332 (Large Cap), 0,000416 (Altcoin) et 0,000822 (Memecoin).
+
+\section{Registry et promotion}
+Le script de promotion enregistre le meilleur run de chaque expérience comme nouvelle version, et ne la passe en \emph{Production} que si elle est \emph{strictement} meilleure que la version actuelle ; sinon elle reste en \emph{Staging}. L'ancienne version Production est archivée, jamais supprimée. L'idempotence a été vérifiée : après deux lancements, le Registry est identique (pump\_dump : v1 Production, v2 à v5 Staging ; volatility : v1 Production). Limite : le champion est comparé sur sa métrique enregistrée, mesurée sur un test plus ancien.
+
+% =============================== 5. INTERFACE ===============================
+\chapter{L'interface Streamlit}\label{chap:app}
+
+\section{Objectif et principe directeur}
+L'interface remplace avantageusement un tableau de bord générique par une application locale dont la règle est : \textbf{aucun chiffre inventé}. Chaque valeur provient d'une vraie requête ou d'un instantané daté. L'utilisateur voit en permanence, par un bandeau, la nature de ce qu'il regarde.
+
+\section{Architecture logicielle}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{lX}\toprule
+\textbf{Élément} & \textbf{Rôle}\\\midrule
+\texttt{app/main.py} & point d'entrée, navigation entre huit vues\\
+\texttt{app/views/} & les huit vues (le dossier ne s'appelle pas \texttt{pages/}, voir §\ref{sec:erreurs})\\
+\texttt{app/data/} & accès aux sources : PostgreSQL, MLflow, Marquez, Delta/MinIO, Kafka\\
+\texttt{app/ui/} & thème, bandeau d'honnêteté, composants, graphiques, cache borné\\
+\texttt{app/tools/} & capture d'instantanés, contrôle d'honnêteté, vérification des pages\\
+\texttt{app/snapshots/} & instantanés datés (repli hors ligne)\\
+\texttt{tests/app/} & suite de tests automatisés\\\bottomrule
+\end{tabularx}
+\caption{Organisation du code de l'interface.}
+\end{table}
+
+\subsection{Le mécanisme « direct avec repli »}
+Chaque lecture renvoie un objet \texttt{Result} portant la donnée, sa source (\texttt{live}, \texttt{snapshot} ou \texttt{empty}), la date, l'éventuelle erreur et l'horodatage de la dernière donnée. Le fournisseur tente d'abord la source en direct dans un fil avec délai maximal ; en cas d'échec, il lit l'instantané ; à défaut, il renvoie un résultat vide. Aucune exception ne remonte jusqu'à l'utilisateur. Un bandeau est affiché sur chaque vue :
+\begin{itemize}[nosep]
+\item \textcolor{ok}{\textbf{vert, « EN DIRECT »}} : la source a répondu ; si sa dernière donnée a plus de 15 minutes, un avertissement d'ancienneté s'ajoute ;
+\item \textcolor{warn}{\textbf{ambre, « DONNÉES DU \ldots{} »}} : source éteinte, instantané daté ;
+\item \textbf{gris, « AUCUNE DONNÉE »} : ni source ni instantané, avec la raison.
+\end{itemize}
+Ce choix répond à un piège rencontré : une base PostgreSQL \emph{joignable} ne signifie pas des données \emph{fraîches} (les tables de service datant du 13 décembre étaient lues sans erreur). Le bandeau teste donc l'âge de la dernière donnée, pas seulement la connexion.
+
+\section{Les huit vues}
+\begin{enumerate}[nosep]
+\item \textbf{Vue d'ensemble} : schéma Lambda + Médaillon, état des services, volumes par couche, watermark batch et son retard, fraîcheur du speed layer, offsets Kafka.
+\item \textbf{Marché en direct} : sept cartes (une par actif), jauge de risque, chandeliers OHLC lus dans Delta, avec repli sur la courbe de clôture PostgreSQL.
+\item \textbf{Alertes} : chronologie, tableau filtrable, détail d'une alerte, délai réel entre la fenêtre et l'alerte.
+\item \textbf{Analyse OLAP} : cube, \emph{roll-up}, classement, couches, alertes ; une option n'affiche que les données hors échantillon.
+\item \textbf{Modèles ML} : expériences, métriques de la version Production à six décimales, comparaison RF/GBT, précision/rappel par seuil, importance des variables.
+\item \textbf{Surveillance} : contrôles de santé (OK, WARN, CRIT, NO\_DATA).
+\item \textbf{Gouvernance} : qualité Great Expectations, lignage Marquez, étiquettes RGPD, journaux d'audit et de rétention, matrice des rôles.
+\item \textbf{Démo} : simulation d'un pump et chronologie injection $\to$ alerte.
+\end{enumerate}
+
+\figapp{live_1_vue_ensemble.png}{Vue d'ensemble (pile allumée, speed layer actif).}{fig:p1}
+\figapp{live_2_marche_direct.png}{Marché en direct : une carte par actif avec la jauge du score pump (0,00 pour les sept actifs à cet instant, aucun en alerte).}{fig:p2}
+\figapp{live_3_alertes.png}{Alertes : chronologie et tableau, avec les alertes Rouges de la démonstration.}{fig:p3}
+\figapp{live_5_modeles_ml.png}{Modèles ML : métriques de la version Production à six décimales.}{fig:p5}
+\figapp{live_7_gouvernance.png}{Gouvernance : qualité Great Expectations (vrais runs), lignage et étiquettes.}{fig:p7}
+
+\section{Sécurité et conformité de l'interface}
+\begin{itemize}[nosep]
+\item PostgreSQL en lecture seule, requêtes paramétrées, délai maximal par requête ; la base \texttt{compliance\_db} n'est jamais lue.
+\item Les colonnes \texttt{full\_name}, \texttt{email}, \texttt{ip\_address} et \texttt{wallet\_*} sont refusées, y compris à l'écriture des instantanés.
+\item Aucun secret dans le code, les journaux ou les instantanés : les identifiants viennent du fichier \texttt{.env}, ignoré par Git ; l'outil de capture refuse d'écrire une valeur secrète du \texttt{.env}.
+\item Aucune lecture des \texttt{\_checkpoints} Spark ni du tampon du speed layer ; Kafka est sondé sans consommation ni validation d'offset.
+\item Le texte externe est échappé ; \texttt{unsafe\_allow\_html} n'est jamais appliqué à une donnée externe.
+\item Démo : désactivée par défaut, deux étapes de confirmation (jeton à usage unique valable 60~s), symbole pris dans une liste fixe (PEPEUSDT, DOGEUSDT, SHIBUSDT), trois commandes \texttt{docker} en liste blanche, sans shell, avec délai maximal.
+\end{itemize}
+
+\section{Tests automatisés}
+La suite de tests de l'interface (129 tests lors de la dernière exécution complète) couvre le mécanisme de repli, le bandeau, les requêtes, les clients, les règles de risque, la démonstration, l'outil de capture et un test de rendu des huit vues. Le linter \texttt{ruff} ne signale aucune erreur. Les tests ont été écrits avant le code (rouge, puis vert) ; plusieurs défauts réels ont ainsi été attrapés (section~\ref{sec:erreurs}).
+
+\section{Défauts rencontrés et corrigés}\label{sec:erreurs}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{5.1cm}X}\toprule
+\textbf{Défaut} & \textbf{Correction}\\\midrule
+Le balayage de secrets était ignoré avec pandas 3 (le texte est typé \texttt{str}, non \texttt{object}) & détection par \texttt{is\_string\_dtype}, avec test\\
+Un dossier \texttt{pages/} fait contourner \texttt{main.py} à Streamlit (erreur visible seulement dans un vrai navigateur) & dossier renommé \texttt{views/}\\
+Un nom d'instantané issu de la base pouvait sortir du dossier & noms assainis, avec test\\
+La page des volumes affichait « EN DIRECT » rempli de \texttt{n/a} quand MinIO était éteint & aucune table lisible $\Rightarrow$ erreur et repli sur l'instantané\\
+Une capture pouvait écraser un bon instantané par une table vide & les tables vides ne sont plus écrites\\
+Page 1 : 24 s d'attente avec MinIO éteint & délais courts et aucune relance : environ 7 s\\
+Lecture des statistiques Delta cassée avec \texttt{deltalake} 1.x (\texttt{history()} renvoie un générateur) & conversion en liste, avec test\\\bottomrule
+\end{tabularx}
+\caption{Défauts détectés par les tests ou par l'exécution réelle, et corrections.}
+\end{table}
+
+% =============================== 6. VÉRIFICATION ===============================
+\chapter{Vérification de bout en bout (20 décembre 2026)}
+
+Ce chapitre rapporte une exécution réelle de la chaîne complète, avec les durées et les chiffres mesurés. Aucune valeur n'a été fabriquée pour « remplir » une vue.
+
+\section{Machine et protocole}
+MacBook (puce M4, 10 cœurs, 16~Go de RAM) ; Docker Desktop réglé à environ 12,5~Go et 10 cœurs. Un seul job Spark à la fois (driver 768~Mo, exécuteur 1~Go, 2 cœurs au total). Les services démarrés : PostgreSQL, Kafka, MinIO, MLflow, Spark (maître et worker), ingestor Binance et Marquez ; ni Airflow, ni Superset, ni Grafana, faute de mémoire. Aucune commande destructrice (\texttt{docker volume prune}, \texttt{down -v}, etc.) n'a été utilisée.
+
+\section{Rejeu de la chaîne}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{lXr}\toprule
+\textbf{Étape} & \textbf{Résultat mesuré} & \textbf{Durée}\\\midrule
+Kafka & offsets des deux topics en hausse (transactions : 6\,637\,022 $\to$ 6\,637\,406 en 20 s) & ---\\
+Bronze & trois flux archivés en mode \emph{drain} & --- \\
+Silver & 654\,518 transactions valides (2 rejetées) ; 33\,198 carnets ; 927\,360 bougies & 50 s\\
+Gold batch & \texttt{MERGE} idempotent, 0 doublon sur (symbole, minute) & 45 s\\
+Réconciliation & watermark 2026-12-20 20:45 & 23 s\\
+Cube OLAP & 928\,602 faits ; modèles Production pump\_dump v1, volatility v1 & 38 s\\
+Synchro PostgreSQL & 928\,602 faits, 7 actifs, 2\,214 pas de temps & 20 s\\
+Great Expectations & 3 suites (voir §\ref{sec:gx}) & 25 s\\\bottomrule
+\end{tabularx}
+\caption{Rejeu de la chaîne M1/M2. Durées lues dans les journaux d'exécution.}
+\end{table}
+Un détail utile : le topic de capture de changements (CDC) doit exister, sinon le flux Bronze correspondant échoue (limite connue du lot M1) ; il existait déjà.
+
+\section{Qualité des données (Great Expectations)}\label{sec:gx}
+Les trois suites ont été exécutées pour de vrai, puis exportées vers PostgreSQL. Les lignes d'aperçu du 13 décembre (\texttt{dev\_preview}) ont été conservées et sont signalées comme telles par l'interface.
+\begin{table}[H]\centering\small
+\begin{tabular}{lccc}\toprule
+\textbf{Suite} & \textbf{Règles réussies} & \textbf{Taux} & \textbf{Statut}\\\midrule
+\texttt{suite\_market\_trades} & 4/6 & 66,7~\% & \textcolor{bad}{échec}\\
+\texttt{suite\_orderbook} & 5/5 & 100~\% & \textcolor{ok}{réussie}\\
+\texttt{suite\_historical\_klines} & 5/5 & 100~\% & \textcolor{ok}{réussie}\\
+\textbf{Global} & 14/16 & 87,5~\% & \textcolor{bad}{échec}\\\bottomrule
+\end{tabular}
+\caption{Résultats Great Expectations du 20 décembre 2026 (premier vrai run exporté). Les deux règles en échec sont \texttt{expect\_column\_values\_to\_not\_be\_null} sur \texttt{symbol} et sur \texttt{trade\_id} : 2 lignes sur 654\,520 (0,0003~\%), les mêmes 2 lignes que le Silver a mises en quarantaine.}
+\end{table}
+Le taux de 66,7~\% est un taux de \emph{règles} réussies (4 sur 6), non de lignes : seules 2 lignes sur 654\,520 posent problème. Il est moins flatteur que les données d'aperçu (100~\%), ce qui montre l'intérêt d'avoir distingué les deux.
+
+\section{Gouvernance : lignage et RGPD}
+\textbf{Lignage.} L'émission d'événements OpenLineage vers Marquez a produit 36 événements, 18 jobs, 35 jeux de données et 39 étiquettes RGPD appliquées. Les cinq étiquettes distinctes présentes sont \texttt{PII}, \texttt{SENSITIVE}, \texttt{PSEUDONYMIZED}, \texttt{PUBLIC\_MARKET} et \texttt{AUDIT\_RGPD}. Les espaces de noms sont \texttt{cryptosentinel} et \texttt{default}.
+
+\textbf{Rétention.} Le script de rétention a été exécuté en mode simulation (\texttt{--dry-run}, 90 jours) : 0 ligne expirée dans chacune des trois tables Bronze, rien supprimé. Il a créé le journal \texttt{gdpr\_retention\_log} (trois lignes marquées \texttt{dry\_run = true}).
+
+\textbf{Droit à l'oubli.} Le journal \texttt{gdpr\_audit\_log} n'existe pas : il n'est créé que par le script de droit à l'oubli, qui effectue un \texttt{DELETE} puis un \texttt{VACUUM(0)} irréversibles sur le Bronze et le Silver, sans mode simulation. Il n'a donc \emph{pas} été exécuté, et l'onglet « Audit » de l'interface l'explique au lieu d'inventer un journal.
+
+\section{Surveillance}
+Deux relevés ont été faits le 20 décembre 2026, avant puis après accumulation d'historique par le speed layer.
+
+\textbf{Premier relevé} (69 fenêtres speed) : 18 contrôles, 15 OK, 1 CRIT, 2 NO\_DATA. Le CRIT portait sur le taux de valeurs nulles (\texttt{return\_15m} à 1) : il manquait 15 minutes d'historique, ce n'est pas une anomalie du pipeline. La dérive était en NO\_DATA (69 fenêtres, minimum 200).
+
+\textbf{Second relevé} (317 fenêtres) : 26 contrôles, \textbf{18 OK, 1 WARN, 7 CRIT}. La fraîcheur des données est de 1,8 minute pour les 7 symboles ; le retard du batch est de 1,1~h (watermark 20:45) ; les 7 symboles sont couverts ; les deux modèles Production ont 17,3 jours. Le taux de nulls tombe à 0,33 (WARN). Les PSI par feature sont maintenant calculés :
+\begin{table}[H]\centering\small
+\begin{tabular}{lcc}\toprule
+\textbf{Feature} & \textbf{PSI} & \textbf{Statut}\\\midrule
+\texttt{return\_1m} & 0,053 & \textcolor{ok}{OK}\\
+\texttt{return\_5m} & 0,256 & \textcolor{bad}{CRIT}\\
+\texttt{return\_15m} & 0,784 & \textcolor{bad}{CRIT}\\
+\texttt{volume\_zscore\_30m} & 0,840 & \textcolor{bad}{CRIT}\\
+\texttt{trade\_count\_ratio} & 0,626 & \textcolor{bad}{CRIT}\\
+\texttt{buy\_pressure\_ratio} & 0,052 & \textcolor{ok}{OK}\\
+\texttt{realized\_vol\_15m} & 0,954 & \textcolor{bad}{CRIT}\\
+\texttt{vwap\_deviation} & 0,064 & \textcolor{ok}{OK}\\\bottomrule
+\end{tabular}
+\caption{Dérive (PSI) du second relevé du 20 décembre 2026, calculée sur 213 à 317 fenêtres seulement (échantillon court : prudence).}
+\end{table}
+Le délai d'alerte au 95\textsuperscript{e} centile est de 198,4 s (médiane 130 s) sur 7 alertes en direct, ce qui déclenche un CRIT ; une alerte rejouée ou tardive (plus de 300 s) est exclue. Ce délai inclut les deux alertes Rouges de la démonstration.
+
+\section{Le speed layer sous mesure}
+Le journal du job donne, pour chaque micro-batch, le temps par phase. Sur trois micro-batchs successifs :
+\begin{table}[H]\centering\small
+\begin{tabular}{rrrrrrr}\toprule
+\textbf{Micro-batch} & \textbf{Trades} & \textbf{Durée (s)} & \textbf{bars\_merge} & \textbf{features\_score} & \textbf{windows\_merge} & \textbf{jdbc}\\\midrule
+32 & 2\,431 & 39,5 & 8,2 & 9,2 & 7,4 & 3,0\\
+33 & 40\,000 & 46,3 & 8,5 & 17,0 & 8,7 & 2,3\\
+34 & 4\,396 & 23,5 & 3,0 & 8,2 & 4,2 & 2,5\\\bottomrule
+\end{tabular}
+\caption{Phases d'un micro-batch du speed layer (secondes). Déclencheur : 10 s.}\label{tab:speed}
+\end{table}
+Un micro-batch dure donc de 23 à 46 secondes pour un déclencheur de 10 secondes : le job ne tient pas le rythme et accumule du retard, ce qui est cohérent avec les mesures antérieures de la documentation (13,6 à 48,5 s). Le retard des fenêtres, mesuré comme « heure courante $-$ début de la dernière fenêtre », a oscillé entre 1,6 et 3,5 minutes (il inclut la minute de la fenêtre elle-même). Le job s'est aussi arrêté seul à 21:40 (désinscription de l'application), sans cause établie car sa sortie n'était pas journalisée ; il a été relancé avec journalisation.
+
+\section{Démonstration d'un pump depuis l'interface}
+Le bouton « Simuler un pump » a été utilisé sur PEPEUSDT (pump simulé de 100 secondes, speed layer actif). Deux alertes \textbf{Rouges} sont apparues (fenêtres 21:20 et 21:21, scores 0,961 et 0,973), créées dans le même micro-batch à 21:22:10.
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{Xr}\toprule
+\textbf{Mesure (un seul essai)} & \textbf{Valeur}\\\midrule
+Clic de confirmation $\to$ création de l'alerte & 77 s\\
+Clic de confirmation $\to$ alerte visible en base (sondage toutes les 3 s) & 100,5 s\\
+Intervalle de la documentation antérieure (4 essais) & 31 à 63 s\\
+Cible & 30 s\\\bottomrule
+\end{tabularx}
+\caption{Latence de démonstration. La cible n'est pas atteinte ; la mesure actuelle est plus lente que l'intervalle antérieur. \src{docs/verification\_logs/app\_live\_demo.txt}}
+\end{table}
+Hypothèse non prouvée : les micro-batchs de 23 à 46 s (tableau~\ref{tab:speed}) s'ajoutent à la fermeture de la minute pour produire cette latence.
+
+\section{Preuves finales}\label{sec:final}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{lX}\toprule
+\textbf{Contrôle} & \textbf{Résultat}\\\midrule
+Tests et lint & 129 tests passent ; \texttt{ruff} sans erreur\\
+Huit vues dans Chrome, pile et speed layer allumés & 0 exception, 0 erreur JavaScript, bandeaux verts ; les bandeaux qui portent l'avertissement d'ancienneté sont ceux dont la dernière donnée a plus de 15 minutes (runs MLflow du 6 décembre, dernier run Great Expectations de 20:50)\\
+Contrôle d'honnêteté MLflow & 24 runs, 601 valeurs de métriques comparées, 0 écart ; 10 chiffres de la documentation, 0 écart\\
+Recapture des instantanés & 49 instantanés, 1\,449 lignes ; 1 ignoré (importance des variables du modèle de volatilité, vide)\\
+Balayage secrets et PII & aucun secret ni colonne PII dans les fichiers du travail ; les valeurs de développement par défaut apparaissent dans quatre fichiers M1 déjà versionnés (hors périmètre)\\
+Pile éteinte (instantanés) & 8 vues sans exception ni erreur JavaScript, bandeaux ambre datés du 2026-12-20 21:56 UTC (page 1 : seules les sondes de services restent en direct)\\\bottomrule
+\end{tabularx}
+\caption{Preuves finales. Journaux : \texttt{docs/verification\_logs/app\_live\_*.txt}.}
+\end{table}
+
+% =============================== 7. LIMITES ===============================
+\chapter{Limites et perspectives}
+
+\section{Limites mesurées ou constatées}
+\begin{description}[leftmargin=0pt,labelindent=0pt,style=nextline]
+\item[Latence de l'alerte.] Cible de 30~s non atteinte : 31 à 63~s (quatre essais antérieurs), 77~s ce 20 décembre (un essai). Le calcul d'un micro-batch dépasse l'intervalle de déclenchement.
+\item[Rareté et circularité des labels.] 9 positifs réels dans le test, 84,1~\% de positifs synthétiques d'entraînement ; labels heuristiques sans vérité terrain. La précision réelle de 13,1~\% est une estimation très fragile.
+\item[Dérive.] Le PSI atteint 2,70 au relevé du 6 décembre (\texttt{realized\_vol\_15m}) ; la cause n'est pas établie (régime de marché ou écart entre bougies historiques et barres issues des trades). La volatilité médiane de BTC passe de $3{,}2\times10^{-4}$ (train) à $19{,}9\times10^{-4}$ (batch) et $13{,}6\times10^{-4}$ (speed).
+\item[Mémoire.] Un seul job Spark à la fois ; le conteneur du maître approche sa limite de 1,5~Go ; l'entraînement de la volatilité n'utilise que 25~\% du train.
+\item[Historique court.] Environ trois mois de bougies, sans cycle de marché complet.
+\item[Validation croisée non glissante.] Les blocs sont chronologiques mais pas en origine glissante ; elle ne sert qu'à choisir les hyperparamètres.
+\item[Promotion.] Le champion est comparé sur un test plus ancien que celui du candidat.
+\item[Taux d'alertes.] 1,25~\% des fenêtres du cube sont en alerte : indicateur de surveillance, pas décompte de pumps confirmés.
+\item[Journal d'audit RGPD.] Absent, par choix : le script qui le crée supprime des données de façon irréversible.
+\item[Retard Kafka.] Non affiché : les offsets Bronze ne sont comparables à ceux du topic qu'à travers les \emph{checkpoints}, que l'interface s'interdit de lire.
+\end{description}
+
+\section{Perspectives}
+\begin{enumerate}[nosep]
+\item \textbf{Latence} : regrouper les écritures d'un micro-batch (une seule fusion), réduire l'historique relu, ou adopter un moteur à état en mémoire (Kafka Streams, Flink). Les temps par phase sont déjà journalisés pour mesurer avant de choisir.
+\item \textbf{Ressources} : donner plus de mémoire au conteneur du maître Spark, ce qui relève de l'infrastructure (lot M1).
+\item \textbf{Magasin d'indicateurs} (\emph{feature store}) pour garantir la même valeur à l'entraînement et à l'inférence.
+\item \textbf{Données et labels} : étendre l'historique, accumuler le carnet d'ordres en direct, confronter les épisodes à des cas publics ou à une annotation manuelle.
+\item \textbf{Validation} en origine glissante et réévaluation du champion sur le test courant avant promotion.
+\item \textbf{Surveillance} continue, branchée sur Grafana et Airflow, avec surveillance de la distribution du score et déclenchement d'un réentraînement quand la dérive persiste.
+\item \textbf{Orchestration} de la chaîne dans Airflow (lot M3) et exécution périodique du script de rétention.
+\end{enumerate}
+
+% =============================== CONCLUSION ===============================
+\chapter*{Conclusion générale}
+\addcontentsline{toc}{chapter}{Conclusion générale}
+Le projet CryptoSentinel met en œuvre de bout en bout une architecture Lambda et Médaillon sur un poste portable : ingestion Kafka, couches Bronze, Silver et Gold sur Delta Lake, calcul des indicateurs partagé entre batch et streaming, deux modèles suivis et promus dans MLflow, un cube OLAP, la qualité, le lignage et un premier volet RGPD. L'interface Streamlit rend l'ensemble consultable et, surtout, vérifiable : elle indique à tout moment si l'on voit du direct, un instantané daté ou rien.
+
+Le bilan est volontairement nuancé. Le détecteur retrouve bien le motif injecté (PR-AUC de test 0,568) mais ses performances sur cas réels reposent sur 9 positifs ; la cible de latence de 30 secondes n'est pas atteinte et le speed layer accumule du retard sur cette machine ; un journal d'audit n'a pas été créé pour ne pas détruire de données. Ces limites sont des résultats, pas des échecs cachés : elles orientent les travaux suivants (latence, ressources, labels réels, validation glissante). La contribution méthodologique principale est peut-être là : un système dont chaque chiffre est traçable, et dont les écarts à l'objectif sont affichés au lieu d'être contournés.
+
+% =============================== BIBLIOGRAPHIE ===============================
+\begin{thebibliography}{99}\addcontentsline{toc}{chapter}{Bibliographie}
+\bibitem{marz2015} N.~Marz et J.~Warren, \emph{Big Data: Principles and Best Practices of Scalable Real-Time Data Systems}, Manning, 2015.
+\bibitem{kreps2014} J.~Kreps, « Questioning the Lambda Architecture », O'Reilly Radar, 2014.
+\bibitem{armbrust2020} M.~Armbrust \emph{et al.}, « Delta Lake: High-Performance ACID Table Storage over Cloud Object Stores », \emph{Proceedings of the VLDB Endowment}, 13(12), 2020.
+\bibitem{zaharia2018} M.~Zaharia \emph{et al.}, « Accelerating the Machine Learning Lifecycle with MLflow », \emph{IEEE Data Engineering Bulletin}, 41(4), 2018.
+\bibitem{davis2006} J.~Davis et M.~Goadrich, « The Relationship Between Precision-Recall and ROC Curves », \emph{ICML}, 2006.
+\bibitem{kamps2018} J.~Kamps et B.~Kleinberg, « To the Moon: Defining and Detecting Cryptocurrency Pump-and-Dumps », \emph{Crime Science}, 7(18), 2018.
+\bibitem{xu2019} J.~Xu et B.~Livshits, « The Anatomy of a Cryptocurrency Pump-and-Dump Scheme », \emph{USENIX Security Symposium}, 2019.
+\bibitem{breiman2001} L.~Breiman, « Random Forests », \emph{Machine Learning}, 45(1), 2001.
+\bibitem{rgpd2016} Parlement européen et Conseil, \emph{Règlement (UE) 2016/679} (RGPD), 27 avril 2016.
+\end{thebibliography}
+
+% =============================== ANNEXES ===============================
+\appendix
+\chapter{Sources des chiffres}
+Les chiffres des chapitres 3, 4 et 7 proviennent de \texttt{docs/m2\_metrics\_source.md} (exécution du 6 décembre 2026) ; ceux du chapitre 6 proviennent des journaux d'exécution du 20 décembre 2026 conservés dans \texttt{docs/verification\_logs/}.
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{lXX}\toprule
+\textbf{Chiffre} & \textbf{Valeur} & \textbf{Source}\\\midrule
+PR-AUC test tous (RF) & 0,567959 & run MLflow \texttt{8ca0d451\ldots}\\
+PR-AUC test tous (GBT) & 0,492623 & run \texttt{431651a2\ldots}\\
+Précision / rappel réels (RF) & 0,131148 / 0,888889 & \texttt{test\_real\_precision}, \texttt{test\_real\_recall}\\
+Faux positifs réels & 53 sur 192\,538 & \texttt{test\_real\_fp}, \texttt{test\_real\_n}\\
+Positifs synthétiques & 84,1~\% (206 pour 39 réels) & log \texttt{prepare\_training\_data}\\
+RMSE volatilité Production & 0,000600 (naïf 0,000637) & run \texttt{856da0a7\ldots}\\
+Latence antérieure & 33 / 31 / 46 / 63 s & \texttt{docs/m2\_verification.md}, \texttt{chain\_latence.txt}\\
+PSI maximal & 2,70 (6 déc.) & log \texttt{monitor\_pipeline}\\
+Alerte démo & 77 s / 100,5 s & \texttt{app\_live\_demo.txt}\\
+Great Expectations & 14/16 (87,5~\%) & export du 20 déc. dans PostgreSQL\\\bottomrule
+\end{tabularx}
+\caption{Principaux chiffres et leur source.}
+\end{table}
+
+\chapter{Reproduire l'exécution}
+\begin{lstlisting}
+# 1. Services (sans Airflow, Kafka Connect, Superset, Grafana)
+docker compose up -d postgres kafka minio minio-init spark-master \
+    spark-worker mlflow binance-ingestor
+docker compose --profile governance up -d marquez-api marquez-web
+
+# 2. Chaîne de données (un job Spark à la fois), via docker exec cs-spark-master
+#    spark-submit --master spark://spark-master:7077 --driver-memory 768m
+#    --executor-memory 1g --total-executor-cores 2 <script>
+#  bronze_stream_writer.py -> bronze_to_silver.py -> batch_gold_job.py
+#  -> reconcile_gold_view.py -> build_gold_cube.py
+#  -> sync_gold_to_postgres.py -> validate_silver_entry.py
+#  -> speed_streaming_job.py --warmup-minutes 60 --checkpoint-suffix <neuf>
+
+# 3. Interface
+python3.11 -m venv app/.venv
+app/.venv/bin/pip install -r app/requirements.txt
+app/.venv/bin/streamlit run app/main.py
+
+# 4. Vérifications
+app/.venv/bin/pytest tests/app
+app/.venv/bin/python -m app.tools.check_honesty
+app/.venv/bin/python -m app.tools.capture_snapshot
+\end{lstlisting}
+
+\chapter{Journal des constats de la session du 20 décembre 2026}
+\begin{itemize}[nosep]
+\item Le speed layer s'est désinscrit seul à 21:40 (sortie non journalisée) ; relancé avec journal \texttt{/tmp/speed\_run.log} dans le conteneur.
+\item Le disque libre est passé d'environ 15~Go à 11~Go pendant l'exécution (l'ingestor écrit en continu).
+\item Les journaux \texttt{gdpr\_audit\_log} et \texttt{gdpr\_retention\_log} étaient absents du lac au départ ; le second a été créé par la simulation de rétention, le premier reste absent par choix.
+\item Aucun fichier des lots M1 et M3, ni \texttt{docs/m2\_runbook.md}, n'a été modifié.
+\end{itemize}
+
+\end{document}
