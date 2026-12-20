@@ -13,6 +13,7 @@ class Result:
     source: Literal["live", "snapshot", "empty"] = "empty"
     as_of: Optional[datetime] = None
     error: Optional[str] = None
+    name: Optional[str] = None  # nom de l'instantané correspondant
     data_ts: Optional[datetime] = None  # horodatage de la donnée la plus récente (≠ as_of : moment de lecture)
 
 
@@ -40,14 +41,14 @@ def with_fallback(name: str, live: Callable[[], Any], timeout_s: float = 3.0) ->
     """Source réelle (timeout court) -> dernier instantané -> vide. Ne lève jamais."""
     try:
         data = _run_with_timeout(live, timeout_s)
-        return Result(data=data, source="live", as_of=datetime.now(timezone.utc))
+        return Result(data=data, source="live", as_of=datetime.now(timezone.utc), name=name)
     except Exception as exc:  # noqa: BLE001
         err = "%s: %s" % (type(exc).__name__, str(exc)[:200])
     try:
         loaded = snapshot.load(name)
     except Exception as exc:  # noqa: BLE001
-        return Result(error="%s ; instantané illisible (%s)" % (err, type(exc).__name__))
+        return Result(error="%s ; instantané illisible (%s)" % (err, type(exc).__name__), name=name)
     if loaded is None:
-        return Result(error="%s ; aucun instantané pour « %s »" % (err, name))
+        return Result(error="%s ; aucun instantané pour « %s »" % (err, name), name=name)
     data, as_of = loaded
-    return Result(data=data, source="snapshot", as_of=as_of, error=err)
+    return Result(data=data, source="snapshot", as_of=as_of, error=err, name=name, data_ts=snapshot.load_data_ts(name))

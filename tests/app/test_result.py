@@ -79,3 +79,16 @@ def test_settings_defaults(monkeypatch):
     monkeypatch.setenv("ENABLE_DEMO_ACTIONS", "1")
     s = get_settings()
     assert s.mlflow_url == "http://localhost:5050" and s.enable_demo_actions is True
+
+
+def test_result_carries_name_and_snapshot_keeps_data_ts(tmp_path, monkeypatch):
+    monkeypatch.setenv("SNAPSHOT_DIR", str(tmp_path))
+    ts = datetime(2026, 12, 13, 17, 7, tzinfo=timezone.utc)
+    assert with_fallback("nm", lambda: _df()).name == "nm"
+    snapshot.save("nm", _df(), datetime(2026, 12, 20, tzinfo=timezone.utc), data_ts=ts)
+
+    def boom():
+        raise ConnectionError("x")
+
+    r = with_fallback("nm", boom)
+    assert r.source == "snapshot" and r.data_ts == ts and r.name == "nm"

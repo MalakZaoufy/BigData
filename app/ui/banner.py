@@ -18,7 +18,8 @@ def banner_html(result: Result, now: Optional[datetime] = None) -> str:
             stale = ' · <span style="color:#fbbf24">⚠ dernière donnée du %s UTC (ancienne)</span>' % result.data_ts.strftime("%Y-%m-%d %H:%M")
         return '<div class="cs-banner cs-live">● EN DIRECT · mis à jour à %s%s</div>' % (result.as_of.strftime("%H:%M:%S"), stale)
     if result.source == "snapshot" and result.as_of:
-        return '<div class="cs-banner cs-snap">◐ DONNÉES DU %s UTC (source hors ligne)</div>' % result.as_of.strftime("%Y-%m-%d %H:%M")
+        age = " · dernière donnée du %s UTC" % result.data_ts.strftime("%Y-%m-%d %H:%M") if result.data_ts else ""
+        return '<div class="cs-banner cs-snap">◐ DONNÉES DU %s UTC (source hors ligne)%s</div>' % (result.as_of.strftime("%Y-%m-%d %H:%M"), age)
     err = html.escape(result.error or "source indisponible")
     return '<div class="cs-banner cs-empty">○ AUCUNE DONNÉE · %s</div>' % err
 

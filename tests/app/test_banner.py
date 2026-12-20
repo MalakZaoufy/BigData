@@ -56,3 +56,9 @@ def test_status_labels_always_have_text():
     for s in ("OK", "WARN", "CRIT", "NO_DATA"):
         assert s in status_label(s)
     assert status_label("<b>") != "<b>"
+
+
+def test_snapshot_banner_shows_age_of_data():
+    r = Result(data=1, source="snapshot", as_of=datetime(2026, 12, 20, 10, 0, tzinfo=timezone.utc), data_ts=datetime(2026, 12, 13, 17, 7, tzinfo=timezone.utc))
+    h = banner_html(r)
+    assert "EN DIRECT" not in h and "2026-12-20 10:00" in h and "dernière donnée du 2026-12-13 17:07" in h

@@ -18,8 +18,8 @@ def _meta_path(name: str) -> Path:
     return snapshot_dir() / ("%s.meta.json" % name)
 
 
-def save(name: str, data: Any, as_of: datetime) -> Path:
-    """Écrit l'instantané `name` avec sa date UTC `as_of`."""
+def save(name: str, data: Any, as_of: datetime, data_ts: Optional[datetime] = None) -> Path:
+    """Écrit l'instantané `name` avec sa date de capture UTC `as_of` et l'horodatage de la donnée la plus récente `data_ts`."""
     d = snapshot_dir()
     d.mkdir(parents=True, exist_ok=True)
     if isinstance(data, pd.DataFrame):
@@ -28,7 +28,8 @@ def save(name: str, data: Any, as_of: datetime) -> Path:
     else:
         path, kind = d / ("%s.json" % name), "dict"
         path.write_text(json.dumps(data, ensure_ascii=False, default=str), encoding="utf-8")
-    _meta_path(name).write_text(json.dumps({"as_of": as_of.astimezone(timezone.utc).isoformat(), "kind": kind}), encoding="utf-8")
+    _meta_path(name).write_text(json.dumps({"as_of": as_of.astimezone(timezone.utc).isoformat(), "kind": kind,
+                                                       "data_ts": data_ts.astimezone(timezone.utc).isoformat() if data_ts else None}), encoding="utf-8")
     return path
 
 
@@ -43,3 +44,12 @@ def load(name: str) -> Optional[Tuple[Any, datetime]]:
     if meta["kind"] == "frame":
         return pd.read_parquet(d / ("%s.parquet" % name)), as_of
     return json.loads((d / ("%s.json" % name)).read_text(encoding="utf-8")), as_of
+
+
+def load_data_ts(name: str) -> Optional[datetime]:
+    """Horodatage de la donnée la plus récente de l'instantané (None si inconnu)."""
+    mp = _meta_path(name)
+    if not mp.exists():
+        return None
+    v = json.loads(mp.read_text(encoding="utf-8")).get("data_ts")
+    return datetime.fromisoformat(v) if v else None
