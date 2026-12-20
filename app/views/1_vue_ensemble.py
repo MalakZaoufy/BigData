@@ -5,7 +5,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from app.data import delta_reader, kafka_probe
+from app.data import delta_reader, kafka_probe, postgres
 from app.ui import banner, charts
 from app.ui.cache import cached
 from app.ui.components import limit_note, na
@@ -82,6 +82,18 @@ if isinstance(wm.data, dict):
     c2.metric(lag_label, "%.1f h" % delta_reader.lag_hours(wts, ref))
     c3.metric("Lignes du dernier run", "{:,}".format(wm.data["rows_total"]).replace(",", " "))
 limit_note("batch_lag")
+
+st.subheader("Speed layer : fraîcheur des fenêtres")
+lw = cached(postgres.fetch_latest_windows, 10)()
+banner.render(lw)
+if lw.data is not None and not lw.data.empty:
+    ref = datetime.now(timezone.utc) if lw.source == "live" else lw.as_of
+    lag = postgres.speed_lag(lw.data, ref)
+    c1, c2 = st.columns(2)
+    c1.metric("Retard max (7 actifs)" if lw.source == "live" else "Retard max (à la date de l'instantané)", "%.0f s" % lag["lag_s"].max())
+    c2.metric("Retard médian", "%.0f s" % lag["lag_s"].median())
+    st.caption("Définition : heure courante − début de la dernière fenêtre 1 min de `serving.latest_windows`, par symbole. "
+               "Elle inclut la durée de la fenêtre (≈ 60 s au mieux) ; ce n'est pas un retard Kafka.")
 
 st.subheader("Kafka")
 off = cached(kafka_probe.fetch_offsets, 10)()

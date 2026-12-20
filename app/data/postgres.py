@@ -1,5 +1,6 @@
 """Accès Postgres `analytics_db` en LECTURE SEULE (rôle de l'utilisateur du .env, transactions read-only, requêtes paramétrées).
 Chaque fetch_*() renvoie un Result (live -> snapshot -> empty) et ne lève jamais."""
+from datetime import datetime
 from typing import Callable, Optional, Sequence
 
 import pandas as pd
@@ -143,3 +144,13 @@ def fetch_gx_quality() -> Result:
     """Qualité Great Expectations (la colonne source_file permet d'identifier un jeu d'aperçu `dev_preview`)."""
     return _fetch("gx_quality", lambda: query("SELECT run_ts_utc, suite_name, evaluated_expectations, successful_expectations, unsuccessful_expectations, success_percent, success, source_file "
                                               "FROM serving.gx_quality_latest ORDER BY suite_name"), "run_ts_utc")
+
+
+def speed_lag(latest: pd.DataFrame, now: datetime) -> pd.DataFrame:
+    """Retard du speed layer par symbole = `now` − début de la dernière fenêtre 1 min (inclut donc la durée de la fenêtre : ~60 s au mieux)."""
+    if latest is None or latest.empty:
+        return pd.DataFrame(columns=["symbol", "last_window", "lag_s"])
+    last = latest.groupby("symbol")["window_start"].max().reset_index(name="last_window")
+    ref = pd.Timestamp(now).tz_convert("UTC").tz_localize(None)
+    last["lag_s"] = (ref - pd.to_datetime(last["last_window"])).dt.total_seconds()
+    return last[["symbol", "last_window", "lag_s"]]

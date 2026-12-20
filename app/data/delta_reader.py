@@ -108,8 +108,8 @@ def fetch_ohlc(symbol: str, minutes: int = 120) -> Result:
     return r
 
 
-_GROUP_COLUMNS = ("action", "status", "operation", "table_name", "layer")
-_TS_COLUMNS = ("ts", "timestamp", "executed_at", "run_ts", "event_ts", "created_at")
+_GROUP_COLUMNS = ("action", "status", "operation", "table_name", "layer", "dry_run")
+_TS_COLUMNS = ("ts", "timestamp", "executed_at", "executed_at_utc", "run_ts", "event_ts", "created_at")
 
 
 def fetch_gdpr_aggregates(path: str) -> Result:
@@ -120,6 +120,8 @@ def fetch_gdpr_aggregates(path: str) -> Result:
         for c in _GROUP_COLUMNS:
             if c in df:
                 out["by_" + c] = {str(k): int(v) for k, v in df[c].value_counts().items()}
+        if "rows_deleted" in df:
+            out["rows_deleted_total"] = int(df["rows_deleted"].sum())
         for c in _TS_COLUMNS:
             if c in df and len(df):
                 out["last_" + c] = pd.to_datetime(df[c], utc=True).max().isoformat()

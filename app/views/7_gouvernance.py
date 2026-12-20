@@ -80,9 +80,15 @@ with tab_a:
         r = cached(delta_reader.fetch_gdpr_aggregates, 60)(path)
         banner.render(r)
         if isinstance(r.data, dict):
+            if path.endswith("gdpr_retention_log"):
+                st.caption("`dry_run = True` : simulation, aucune ligne supprimée (`rows_deleted_total` le confirme).")
             st.json(r.data)
         else:
-            st.info("Journal absent du lac : aucune exécution enregistrée à ce jour. Rien n'est affiché de plus.")
+            if path.endswith("gdpr_audit_log"):
+                st.info("Journal absent : il n'est créé que par `gdpr_right_to_be_forgotten.py`, qui SUPPRIME les données d'un trader (DELETE + VACUUM(0), irréversible, sans mode simulation). "
+                        "Il n'a pas été exécuté, donc aucun journal n'existe. Aucune donnée n'est inventée.")
+            else:
+                st.info("Journal absent du lac : aucune exécution enregistrée à ce jour.")
 
 with tab_r:
     m = parse_rbac_matrix(ROOT / "docs" / "governance_rgpd_rbac.md")

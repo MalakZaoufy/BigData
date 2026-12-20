@@ -184,3 +184,40 @@ def test_table_stats_handles_generator_history(monkeypatch, tmp_path):
     monkeypatch.setattr(delta_reader, "_table", lambda path: T())
     r = delta_reader.fetch_table_stats("bronze/trades")
     assert r.source == "live" and r.data["rows"] == 7 and r.data["version"] == 9 and r.data["last_commit"].startswith("2025-")
+
+
+def test_gdpr_aggregates_retention_log(monkeypatch, tmp_path):
+    monkeypatch.setenv("SNAPSHOT_DIR", str(tmp_path))
+    df = pd.DataFrame({"table_path": ["a", "b"], "rows_expired": [0, 0], "rows_deleted": [0, 0], "dry_run": [True, True], "status": ["DRY_RUN", "DRY_RUN"],
+                       "executed_at_utc": ["2026-12-20T20:54:44+00:00", "2026-12-20T20:54:44+00:00"]})
+    monkeypatch.setattr(delta_reader, "_read_table", lambda path: df)
+    r = delta_reader.fetch_gdpr_aggregates("gold/gdpr_retention_log")
+    assert r.source == "live" and r.data["rows"] == 2
+    assert r.data["by_dry_run"] == {"True": 2} and r.data["rows_deleted_total"] == 0
+    assert r.data["last_executed_at_utc"].startswith("2026-12-20T20:54")
+
+
+def test_kafka_probe_gives_up_fast_when_broker_hangs(monkeypatch, tmp_path):
+    import time
+    monkeypatch.setenv("SNAPSHOT_DIR", str(tmp_path))
+    monkeypatch.setattr(kafka_probe, "_offsets_frame", lambda: time.sleep(10))
+    t0 = time.monotonic()
+    r = kafka_probe.fetch_offsets()
+    assert time.monotonic() - t0 < 3.5 and r.source == "empty"
+
+
+def test_cached_bounds_entries(monkeypatch):
+    from app.ui import cache
+    seen = {}
+    monkeypatch.setattr(cache.st, "cache_data", lambda **kw: seen.update(kw) or (lambda fn: fn))
+    cache.cached(lambda: 1, 5)
+    assert seen["ttl"] == 5 and 0 < seen["max_entries"] <= 128
+
+
+def test_speed_lag_is_age_of_last_window_per_symbol():
+    from app.data import postgres
+    df = pd.DataFrame({"symbol": ["BTCUSDT", "BTCUSDT", "ETHUSDT"],
+                       "window_start": pd.to_datetime(["2026-12-20 20:50:00", "2026-12-20 20:52:00", "2026-12-20 20:51:00"])})
+    out = postgres.speed_lag(df, datetime(2026, 12, 20, 20, 53, 30, tzinfo=timezone.utc))
+    assert out.set_index("symbol")["lag_s"].to_dict() == {"BTCUSDT": 90.0, "ETHUSDT": 150.0}
+    assert postgres.speed_lag(pd.DataFrame(), datetime.now(timezone.utc)).empty
