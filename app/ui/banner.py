@@ -1,0 +1,22 @@
+"""Bandeau d'état de la source : vert « EN DIRECT » ou ambre « DONNÉES DU … ». Un instantané n'est jamais présenté comme du direct."""
+import html
+from datetime import datetime
+from typing import Optional
+
+import streamlit as st
+
+from app.data.result import Result
+
+
+def banner_html(result: Result, now: Optional[datetime] = None) -> str:
+    """HTML du bandeau, construit uniquement à partir de valeurs internes (erreur échappée)."""
+    if result.source == "live" and result.as_of:
+        return '<div class="cs-banner cs-live">● EN DIRECT · mis à jour à %s</div>' % result.as_of.strftime("%H:%M:%S")
+    if result.source == "snapshot" and result.as_of:
+        return '<div class="cs-banner cs-snap">◐ DONNÉES DU %s UTC (source hors ligne)</div>' % result.as_of.strftime("%Y-%m-%d %H:%M")
+    err = html.escape(result.error or "source indisponible")
+    return '<div class="cs-banner cs-empty">○ AUCUNE DONNÉE · %s</div>' % err
+
+
+def render(result: Result) -> None:
+    st.markdown(banner_html(result), unsafe_allow_html=True)
