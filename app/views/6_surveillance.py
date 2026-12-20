@@ -52,7 +52,7 @@ if not psi.empty:
         fig.add_hline(y=float(warn.iloc[0]), line_dash="dot", line_color=COLORS["warn"], annotation_text="seuil WARN %g" % warn.iloc[0])
     if not crit.empty:
         fig.add_hline(y=float(crit.iloc[0]), line_dash="dot", line_color=COLORS["crit"], annotation_text="seuil CRIT %g" % crit.iloc[0])
-    st.plotly_chart(fig, use_container_width=True, key="psi")
+    st.plotly_chart(fig, width="stretch", key="psi")
     st.caption("NO_DATA (barre grise, valeur 0 affichée) = pas assez de fenêtres récentes pour évaluer : ce n'est pas « stable ».")
 limit_note("psi_drift")
 
@@ -75,4 +75,4 @@ banner.render(hist)
 if hist.data is not None and not hist.data.empty:
     fig2 = go.Figure(go.Scatter(x=hist.data["ts"], y=hist.data["value"], mode="lines+markers", line=dict(color=COLORS["accent"]),
                                 text=hist.data["status"], hovertemplate="%{x}<br>%{y}<br>statut %{text}"))
-    st.plotly_chart(charts.style(fig2), use_container_width=True, key="hist")
+    st.plotly_chart(charts.style(fig2), width="stretch", key="hist")

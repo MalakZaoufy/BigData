@@ -15,14 +15,14 @@ st.set_page_config(page_title="CryptoSentinel", page_icon="🛡️", layout="wid
 apply_theme()
 
 PAGES = [
-    ("pages/1_vue_ensemble.py", "Vue d'ensemble", "🧭"),
-    ("pages/2_marche_direct.py", "Marché en direct", "📈"),
-    ("pages/3_alertes.py", "Alertes", "🚨"),
-    ("pages/4_analyse_olap.py", "Analyse OLAP", "🧊"),
-    ("pages/5_modeles_ml.py", "Modèles ML", "🤖"),
-    ("pages/6_surveillance.py", "Surveillance", "🩺"),
-    ("pages/7_gouvernance.py", "Gouvernance", "🔐"),
-    ("pages/8_demo.py", "Démo", "🎬"),
+    ("views/1_vue_ensemble.py", "Vue d'ensemble", "🧭"),
+    ("views/2_marche_direct.py", "Marché en direct", "📈"),
+    ("views/3_alertes.py", "Alertes", "🚨"),
+    ("views/4_analyse_olap.py", "Analyse OLAP", "🧊"),
+    ("views/5_modeles_ml.py", "Modèles ML", "🤖"),
+    ("views/6_surveillance.py", "Surveillance", "🩺"),
+    ("views/7_gouvernance.py", "Gouvernance", "🔐"),
+    ("views/8_demo.py", "Démo", "🎬"),
 ]
 available = [st.Page(p, title=t, icon=i) for p, t, i in PAGES if (Path(__file__).parent / p).exists()]
 if available:

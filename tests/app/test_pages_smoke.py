@@ -9,7 +9,7 @@ from streamlit.testing.v1 import AppTest
 from app.data import delta_reader, postgres
 from app.data.result import Result
 
-PAGES = str(Path(__file__).resolve().parents[2] / "app" / "pages") + "/"
+PAGES = str(Path(__file__).resolve().parents[2] / "app" / "views") + "/"
 NOW = datetime(2026, 12, 20, 10, 0, tzinfo=timezone.utc)
 
 

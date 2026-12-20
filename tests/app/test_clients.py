@@ -128,3 +128,8 @@ def test_probe_services_marks_down(monkeypatch):
     monkeypatch.setattr(kafka_probe, "_http_up", lambda url, timeout=1.5: False)
     r = kafka_probe.probe_services()
     assert r.source == "live" and set(r.data["status"]) == {"down"} and len(r.data) >= 6
+
+
+def test_delta_options_have_short_timeouts_and_no_retries():
+    o = delta_reader._options()
+    assert o["connect_timeout"] and o["timeout"] and o["max_retries"] == "0"   # MinIO éteint : échec en < 1 s, pas 20 s

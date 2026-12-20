@@ -33,7 +33,8 @@ def check_allowed(path: str) -> None:
 def _options() -> dict:
     s = get_settings()
     return {"AWS_ACCESS_KEY_ID": s.minio_key, "AWS_SECRET_ACCESS_KEY": s.minio_secret, "AWS_ENDPOINT_URL": s.minio_endpoint,
-            "AWS_ALLOW_HTTP": "true", "AWS_REGION": os.environ.get("AWS_REGION", "us-east-1")}
+            "AWS_ALLOW_HTTP": "true", "AWS_REGION": os.environ.get("AWS_REGION", "us-east-1"),
+            "connect_timeout": "1s", "timeout": "5s", "max_retries": "0", "retry_timeout": "2s"}
 
 
 def _table(path: str) -> DeltaTable:

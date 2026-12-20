@@ -48,7 +48,7 @@ for x, y, label, req in NODES.values():
     txt.append("%s<br>%s" % (label, "● en ligne" if up and req else ("○ hors ligne" if req else "")))
 marker = dict(size=34, color=cols, line=dict(width=2, color=COLORS["text"]))
 fig.add_trace(go.Scatter(x=xs, y=ys, mode="markers+text", text=txt, textposition="bottom center", marker=marker, hoverinfo="text", showlegend=False))
-st.plotly_chart(charts.style(fig, 420).update_xaxes(visible=False, range=[-0.6, 7.6]).update_yaxes(visible=False, range=[-0.8, 2.8]), use_container_width=True, key="schema")
+st.plotly_chart(charts.style(fig, 420).update_xaxes(visible=False, range=[-0.6, 7.6]).update_yaxes(visible=False, range=[-0.8, 2.8]), width="stretch", key="schema")
 st.caption("Cyan = service joignable à l'instant · gris = hors ligne. Un nœud n'est « en ligne » que si ses services sondés répondent.")
 
 st.subheader("Services")
@@ -56,7 +56,7 @@ banner.render(svc)
 if svc.data is not None:
     d = svc.data.copy()
     d["état"] = d["status"].map({"up": "● en ligne", "down": "○ hors ligne"})
-    st.dataframe(d[["service", "état", "endpoint"]], use_container_width=True, hide_index=True)
+    st.dataframe(d[["service", "état", "endpoint"]], width="stretch", hide_index=True)
 
 st.subheader("Volumes par couche (Delta sur MinIO)")
 vol = cached(delta_reader.fetch_layer_volumes, 60)()
@@ -66,8 +66,8 @@ if vol.data is not None and not vol.data.empty:
     labels = [na(x) if pd.isna(x) else "{:,}".format(int(x)).replace(",", " ") for x in v["lignes"]]
     fig2 = go.Figure(go.Bar(x=v["couche"], y=v["lignes"], marker_color=COLORS["accent"], text=labels))
     fig2.update_yaxes(type="log", title="lignes (échelle log)")
-    st.plotly_chart(charts.style(fig2), use_container_width=True, key="vol")
-    st.dataframe(v.assign(lignes=v["lignes"].map(na)), use_container_width=True, hide_index=True)
+    st.plotly_chart(charts.style(fig2), width="stretch", key="vol")
+    st.dataframe(v.assign(lignes=v["lignes"].map(na)), width="stretch", hide_index=True)
     st.caption("« n/a » : table absente du lac.")
 
 st.subheader("Batch : watermark et retard")
@@ -87,6 +87,6 @@ st.subheader("Kafka")
 off = cached(kafka_probe.fetch_offsets, 10)()
 banner.render(off)
 if off.data is not None and not off.data.empty:
-    st.dataframe(off.data.rename(columns={"begin": "offset début", "end": "offset fin", "messages": "messages disponibles"}), use_container_width=True, hide_index=True)
+    st.dataframe(off.data.rename(columns={"begin": "offset début", "end": "offset fin", "messages": "messages disponibles"}), width="stretch", hide_index=True)
     st.caption("Le retard du Bronze sur Kafka n'est pas affiché : il dépend des checkpoints du job de streaming, que l'application ne lit pas. "
                "« messages disponibles » = ce que le topic retient encore.")

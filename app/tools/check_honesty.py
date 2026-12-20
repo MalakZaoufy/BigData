@@ -13,9 +13,10 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from app.data import mlflow_client  # noqa: E402
+from app.data.honesty import METRIC_DECIMALS  # noqa: E402
 from app.data.sources import get_settings, load_dotenv  # noqa: E402
 
-DISPLAY_DECIMALS = 4  # la page affiche les métriques avec 4 décimales
+DISPLAY_DECIMALS = METRIC_DECIMALS  # la page affiche les métriques avec ce nombre de décimales
 # (préfixe du run_id, métrique, valeur citée dans docs/m2_metrics_source.md §1-§2)
 DOC_CLAIMS: List[Tuple[str, str, float]] = [
     ("8ca0d4511a13421491007d261326c70a", "pr_auc", 0.567959),

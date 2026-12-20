@@ -75,4 +75,4 @@ else:
     c1.metric("Fenêtres comparées", rec["n_windows"])
     c2.metric("Écart relatif max (features)", "%.3e" % rec["max_rel_diff"])
     st.caption("Source : `%s`. Preuve limitée à %d fenêtres communes aux deux couches : un échantillon réduit, pas une garantie statistique." % (RECON_LOG, rec["n_windows"]))
-    st.dataframe(pd.DataFrame({"feature": list(rec["per_feature"]), "écart relatif max": list(rec["per_feature"].values())}), use_container_width=True, hide_index=True)
+    st.dataframe(pd.DataFrame({"feature": list(rec["per_feature"]), "écart relatif max": list(rec["per_feature"].values())}), width="stretch", hide_index=True)

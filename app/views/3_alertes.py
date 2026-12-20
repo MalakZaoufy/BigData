@@ -37,10 +37,11 @@ def alerts_section():
     m2.metric("Rouges", int((df["risk_level"] == "Rouge").sum()))
     m3.metric("Orange", int((df["risk_level"] == "Orange").sum()))
     st.caption("La fenêtre d'heures se compte avant la dernière alerte de la table (la table peut être ancienne : voir le bandeau).")
-    fig = px.scatter(df, x="created_at", y="symbol", color="risk_level", size="pump_score", hover_data=["reason", "pump_score"],
+    fig = px.scatter(df, x="created_at", y="symbol", color="risk_level", hover_data=["reason", "pump_score"],
                      color_discrete_map={"Rouge": COLORS["rouge"], "Orange": COLORS["orange"], "Vert": COLORS["vert"]}, symbol="risk_level", title="Chronologie des alertes (forme + couleur = niveau)")
-    st.plotly_chart(charts.style(fig), use_container_width=True, key="timeline")
-    st.dataframe(df[["created_at", "symbol", "risk_level", "pump_score", "predicted_vol_5m", "reason"]], use_container_width=True, hide_index=True)
+    fig.update_traces(marker=dict(size=14))
+    st.plotly_chart(charts.style(fig), width="stretch", key="timeline")
+    st.dataframe(df[["created_at", "symbol", "risk_level", "pump_score", "predicted_vol_5m", "reason"]], width="stretch", hide_index=True)
 
     st.subheader("Détail d'une alerte")
     ids = list(df["alert_id"])

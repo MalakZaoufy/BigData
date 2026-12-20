@@ -1,4 +1,5 @@
 """Résultat uniforme des accès aux données : direct, instantané ou vide. Aucune exception ne remonte à l'interface."""
+import re
 import threading
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -15,6 +16,11 @@ class Result:
     error: Optional[str] = None
     name: Optional[str] = None  # nom de l'instantané correspondant
     data_ts: Optional[datetime] = None  # horodatage de la donnée la plus récente (≠ as_of : moment de lecture)
+
+
+def _clean(text: str) -> str:
+    """Message d'erreur sur une ligne, sans codes ANSI."""
+    return " ".join(re.sub(r"\x1b\[[0-9;]*m", "", text).split())
 
 
 def _run_with_timeout(fn: Callable[[], Any], timeout_s: float) -> Any:
@@ -43,7 +49,7 @@ def with_fallback(name: str, live: Callable[[], Any], timeout_s: float = 3.0) ->
         data = _run_with_timeout(live, timeout_s)
         return Result(data=data, source="live", as_of=datetime.now(timezone.utc), name=name)
     except Exception as exc:  # noqa: BLE001
-        err = "%s: %s" % (type(exc).__name__, str(exc)[:200])
+        err = "%s: %s" % (type(exc).__name__, _clean(str(exc))[:200])
     try:
         loaded = snapshot.load(name)
     except Exception as exc:  # noqa: BLE001

@@ -92,3 +92,13 @@ def test_result_carries_name_and_snapshot_keeps_data_ts(tmp_path, monkeypatch):
 
     r = with_fallback("nm", boom)
     assert r.source == "snapshot" and r.data_ts == ts and r.name == "nm"
+
+
+def test_error_message_is_single_line_without_ansi(tmp_path, monkeypatch):
+    monkeypatch.setenv("SNAPSHOT_DIR", str(tmp_path))
+
+    def boom():
+        raise OSError("Kernel error\n   \x1b[31m↳\x1b[0m Error performing GET http://x\n  caused by")
+
+    r = with_fallback("zz", boom)
+    assert "\x1b" not in r.error and "\n" not in r.error and "Error performing GET" in r.error

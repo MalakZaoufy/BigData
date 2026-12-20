@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import Tuple
 
 SRC = "docs/m2_metrics_source.md"
+METRIC_DECIMALS = 6  # décimales affichées pour les métriques MLflow (comme docs/m2_metrics_source.md)
 
 
 @dataclass(frozen=True)

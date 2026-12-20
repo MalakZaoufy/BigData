@@ -8,5 +8,5 @@ select = ["E", "F", "W", "B"]
 
 [lint.per-file-ignores]
 # Code d'affichage Streamlit et données de test : lignes longues tolérées (le reste du code garde E501 à 200).
-"**/pages/*.py" = ["E501"]
+"**/views/*.py" = ["E501"]
 "**/tests/app/*.py" = ["E501"]

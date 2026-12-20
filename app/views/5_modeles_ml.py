@@ -6,6 +6,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from app.data import mlflow_client
+from app.data.honesty import METRIC_DECIMALS
 from app.ui import banner, charts
 from app.ui.cache import cached
 from app.ui.components import limit_note, na
@@ -25,7 +26,8 @@ if exps.data is None or exps.data.empty:
     st.info("MLflow indisponible et aucun instantané : aucune valeur n'est inventée.")
     st.stop()
 
-name = st.selectbox("Expérience", list(exps.data["name"]))
+names = sorted(exps.data["name"], key=lambda n: ("pump" not in n, n))  # détecteur de pump en premier
+name = st.selectbox("Expérience", names)
 eid = exps.data.loc[exps.data["name"] == name, "experiment_id"].iloc[0]
 runs = cached(mlflow_client.fetch_runs, 30)(eid)
 banner.render(runs)
@@ -35,10 +37,10 @@ df = runs.data
 st.subheader("Version en Production (Registry)")
 if reg.data is not None and not reg.data.empty:
     prod = reg.data[reg.data["stage"] == "Production"]
-    st.dataframe(prod, use_container_width=True, hide_index=True)
+    st.dataframe(prod, width="stretch", hide_index=True)
     st.caption("Les versions Staging sont listées ci-dessous.")
     with st.expander("Toutes les versions"):
-        st.dataframe(reg.data, use_container_width=True, hide_index=True)
+        st.dataframe(reg.data, width="stretch", hide_index=True)
 else:
     prod = pd.DataFrame()
     st.info("Registry indisponible.")
@@ -57,14 +59,15 @@ if not prod.empty and "m.pr_auc" in df:
         cols = st.columns(4)
         shown = [("PR-AUC test (primaire)", "m.pr_auc"), ("PR-AUC validation croisée", "m.cv_pr_auc"), ("PR-AUC sur positifs réels", "m.test_real_pr_auc"), ("Précision sur positifs réels", "m.test_real_precision")]
         for c, (label, key) in zip(cols, shown, strict=True):
-            c.metric(label, na(None) if key not in r or pd.isna(r[key]) else "%.4f" % r[key])
+            c.metric(label, na(None) if key not in r or pd.isna(r[key]) else "%.*f" % (METRIC_DECIMALS, r[key]))
         st.caption("Modèle %s v%s, run %s." % (p.model, p.version, p.run_id[:8]))
 
 st.subheader("Runs")
 metric_cols = [c for c in df.columns if c.startswith("m.")]
 preferred = ["m.pr_auc", "m.cv_pr_auc", "m.test_real_pr_auc", "m.test_all_f1", "m.test_real_f1", "m.test_real_precision", "m.test_real_recall", "m.rmse", "m.naive_persistence_rmse", "m.test_r2", "m.mae"]
 view_cols = ["run_name", "status", "start_time", "run_id"] + [c for c in preferred if c in metric_cols]
-st.dataframe(df[view_cols], use_container_width=True, hide_index=True)
+fmt = {c: st.column_config.NumberColumn(format="%%.%df" % METRIC_DECIMALS) for c in view_cols if c.startswith("m.")}
+st.dataframe(df[view_cols], width="stretch", hide_index=True, column_config=fmt)
 failed = int((df["status"] != "FINISHED").sum())
 if failed:
     st.caption("%d run(s) non terminé(s) (FAILED/…) : anciens échecs conservés tels quels." % failed)
@@ -76,7 +79,7 @@ if "m.pr_auc" in df and df["run_name"].str.contains("random_forest|gbt", regex=T
     for key, label in [("m.pr_auc", "PR-AUC test (tous)"), ("m.cv_pr_auc", "PR-AUC validation croisée"), ("m.test_real_pr_auc", "PR-AUC positifs réels")]:
         if key in last:
             fig.add_trace(go.Bar(x=last["run_name"], y=last[key], name=label))
-    st.plotly_chart(charts.style(fig), use_container_width=True, key="cmp")
+    st.plotly_chart(charts.style(fig), width="stretch", key="cmp")
     st.caption("La PR-AUC « tous » est portée en grande partie par les épisodes synthétiques ; celle sur positifs réels repose sur très peu d'exemples.")
     limit_note("pump_precision_real")
     limit_note("synthetic_share")
@@ -96,7 +99,7 @@ if pr and prod is not None and not prod.empty:
             ts = sorted(pr.get(kind, {}))
             fig2.add_trace(go.Scatter(x=ts, y=[r[pr[kind][t]] for t in ts], name=label, mode="lines+markers", line=dict(color=color)))
         fig2.update_layout(xaxis_title="seuil de score", yaxis_title="valeur")
-        st.plotly_chart(charts.style(fig2), use_container_width=True, key="pr")
+        st.plotly_chart(charts.style(fig2), width="stretch", key="pr")
 
 if not prod.empty:
     imp = cached(mlflow_client.fetch_feature_importance, 60)(prod.iloc[0]["run_id"])
@@ -104,4 +107,4 @@ if not prod.empty:
         st.subheader("Importance des features (run en Production)")
         banner.render(imp)
         d = imp.data.sort_values("importance")
-        st.plotly_chart(charts.style(go.Figure(go.Bar(x=d["importance"], y=d["feature"], orientation="h", marker_color=COLORS["accent"]))), use_container_width=True, key="imp")
+        st.plotly_chart(charts.style(go.Figure(go.Bar(x=d["importance"], y=d["feature"], orientation="h", marker_color=COLORS["accent"]))), width="stretch", key="imp")

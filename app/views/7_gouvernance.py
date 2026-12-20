@@ -29,8 +29,8 @@ with tab_q:
             st.warning("Ces lignes sont des **données d'aperçu** (`source_file = dev_preview`, graine `scripts/seed_dev_preview_data.sql`), pas le résultat d'un vrai run Great Expectations. "
                        "Elles seront remplacées par `export_gx_metrics.py` après un run GX.")
         st.plotly_chart(charts.style(go.Figure(go.Bar(x=d["suite_name"], y=d["success_percent"], marker_color=COLORS["accent"], text=d["success_percent"].round(1))).update_yaxes(range=[0, 105], title="% d'attentes réussies"), 320),
-                        use_container_width=True, key="gx")
-        st.dataframe(d, use_container_width=True, hide_index=True)
+                        width="stretch", key="gx")
+        st.dataframe(d, width="stretch", hide_index=True)
 
 with tab_l:
     ns = cached(marquez_client.fetch_namespaces, 60)()
@@ -59,7 +59,7 @@ with tab_l:
                     fig.add_annotation(x=pos[b][0], y=pos[b][1], ax=pos[a][0], ay=pos[a][1], xref="x", yref="y", axref="x", ayref="y", showarrow=True, arrowhead=3, arrowcolor=COLORS["muted"])
             fig.add_trace(go.Scatter(x=[pos[i][0] for i in ids], y=[pos[i][1] for i in ids], mode="markers+text", text=[n["label"].split(".")[-1] for n in lin.data["nodes"]], textposition="top center",
                                      marker=dict(size=14, color=[COLORS["accent"] if n["type"] == "JOB" else COLORS["muted"] for n in lin.data["nodes"]]), hovertext=[n["label"] for n in lin.data["nodes"]], hoverinfo="text"))
-            st.plotly_chart(charts.style(fig.update_xaxes(visible=False).update_yaxes(visible=False).update_layout(showlegend=False), 520), use_container_width=True, key="lineage")
+            st.plotly_chart(charts.style(fig.update_xaxes(visible=False).update_yaxes(visible=False).update_layout(showlegend=False), 520), width="stretch", key="lineage")
             st.caption("Cyan = job · gris = dataset.")
 
 with tab_t:
@@ -70,7 +70,7 @@ with tab_t:
         if ds.data is not None and not ds.data.empty:
             pick = st.multiselect("Filtrer par tag", list(TAGS))
             d = ds.data if not pick else ds.data[ds.data["tags"].apply(lambda t: any(p in t.split(", ") for p in pick))]
-            st.dataframe(d, use_container_width=True, hide_index=True)
+            st.dataframe(d, width="stretch", hide_index=True)
     else:
         st.info("Catalogue indisponible (Marquez hors ligne, aucun instantané).")
 
@@ -90,4 +90,4 @@ with tab_r:
         st.info("Matrice RBAC introuvable dans `docs/governance_rgpd_rbac.md`.")
     else:
         st.caption("Lue dans `docs/governance_rgpd_rbac.md` §2 (3 rôles × couches).")
-        st.dataframe(m, use_container_width=True, hide_index=True)
+        st.dataframe(m, width="stretch", hide_index=True)
