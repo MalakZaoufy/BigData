@@ -49,3 +49,10 @@ def test_live_fresh_data_not_flagged():
     now = datetime(2026, 12, 20, 9, 5, 7, tzinfo=timezone.utc)
     h = banner_html(Result(data=1, source="live", as_of=now, data_ts=now - timedelta(minutes=2)))
     assert "ancienne" not in h
+
+
+def test_status_labels_always_have_text():
+    from app.ui.components import status_label
+    for s in ("OK", "WARN", "CRIT", "NO_DATA"):
+        assert s in status_label(s)
+    assert status_label("<b>") != "<b>"

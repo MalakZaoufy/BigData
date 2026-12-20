@@ -102,3 +102,57 @@ def test_alertes_pg_down(monkeypatch):
     monkeypatch.setattr(postgres, "fetch_alert_delay", lambda *a, **k: Result(error="ConnectionError"))
     at = run("3_alertes.py")
     assert not at.exception and "AUCUNE DONNÉE" in " ".join(m.value for m in at.markdown)
+
+
+# ---------- Vue d'ensemble ----------
+def _overview_patches(monkeypatch, down=False):
+    from app.data import kafka_probe
+    svc = pd.DataFrame([dict(service=n, status="down" if down else "up", endpoint="localhost:1") for n in ("Postgres", "MinIO", "Kafka", "MLflow", "Marquez", "Spark UI")])
+    monkeypatch.setattr(kafka_probe, "probe_services", lambda: live(svc))
+    vol = pd.DataFrame([dict(couche="Bronze · trades", table="bronze/trades", lignes=100, version=2, fichiers=3),
+                        dict(couche="Gold · batch", table="gold/gold_market_windows", lignes=float("nan"), version=float("nan"), fichiers=float("nan"))])
+    monkeypatch.setattr(delta_reader, "fetch_layer_volumes", lambda: Result(error="down") if down else live(vol))
+    wm = {"watermark_ts": "2026-12-03T14:58:00+00:00", "computed_at": "2026-12-06T22:25:34+00:00", "rows_total": 5, "runs": 9}
+    monkeypatch.setattr(delta_reader, "fetch_watermark", lambda: Result(error="down") if down else live(wm))
+    off = pd.DataFrame([dict(topic="binance.trades.raw", partition=0, begin=5, end=5, messages=0)])
+    monkeypatch.setattr(kafka_probe, "fetch_offsets", lambda: Result(error="down") if down else live(off))
+
+
+def test_overview_live(monkeypatch):
+    _overview_patches(monkeypatch)
+    at = run("1_vue_ensemble.py")
+    assert not at.exception
+    assert "EN DIRECT" in " ".join(m.value for m in at.markdown)
+
+
+def test_overview_everything_down(monkeypatch):
+    _overview_patches(monkeypatch, down=True)
+    at = run("1_vue_ensemble.py")
+    assert not at.exception
+
+
+# ---------- Surveillance ----------
+def _monitor(status_list=("OK", "WARN", "CRIT", "NO_DATA")):
+    rows = [dict(ts=pd.Timestamp("2026-12-06 23:31:36"), check_name="feature_psi", scope="realized_vol_15m", value=2.7, status="CRIT", warn_threshold=0.1, crit_threshold=0.25, detail=""),
+            dict(ts=pd.Timestamp("2026-12-06 23:31:36"), check_name="feature_psi", scope="volume_zscore_30m", value=0.05, status="OK", warn_threshold=0.1, crit_threshold=0.25, detail=""),
+            dict(ts=pd.Timestamp("2026-12-06 23:31:36"), check_name="batch_watermark_lag_h", scope="", value=80.5, status="WARN", warn_threshold=24, crit_threshold=72, detail="<b>x</b>"),
+            dict(ts=pd.Timestamp("2026-12-06 23:31:36"), check_name="feature_psi", scope="return_1m", value=float("nan"), status="NO_DATA", warn_threshold=0.1, crit_threshold=0.25, detail="")]
+    return pd.DataFrame(rows)
+
+
+def test_surveillance_live(monkeypatch):
+    monkeypatch.setattr(postgres, "fetch_monitoring_latest", lambda: live(_monitor()))
+    monkeypatch.setattr(postgres, "fetch_monitoring_history", lambda c, s="", days=30: live(pd.DataFrame({"ts": [pd.Timestamp("2026-12-06")], "value": [1.0], "status": ["OK"]})))
+    at = run("6_surveillance.py")
+    assert not at.exception
+    html_all = " ".join(m.value for m in at.markdown)
+    for s in ("OK", "WARN", "CRIT", "NO_DATA"):
+        assert s in html_all
+    assert "<b>x</b>" not in html_all
+
+
+def test_surveillance_down(monkeypatch):
+    monkeypatch.setattr(postgres, "fetch_monitoring_latest", lambda: Result(error="down"))
+    monkeypatch.setattr(postgres, "fetch_monitoring_history", lambda c, s="", days=30: Result(error="down"))
+    at = run("6_surveillance.py")
+    assert not at.exception and "AUCUNE DONNÉE" in " ".join(m.value for m in at.markdown)

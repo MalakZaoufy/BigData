@@ -38,3 +38,12 @@ def limit_note_html(key: str) -> str:
 def limit_note(key: str) -> None:
     """Affiche une limite honnête avec sa source."""
     st.markdown('<div class="cs-card" style="border-left:4px solid #fbbf24">⚠ %s</div>' % limit_note_html(key), unsafe_allow_html=True)
+
+
+_STATUS_ICON = {"OK": ("#34d399", "✔"), "WARN": ("#fbbf24", "▲"), "CRIT": ("#f87171", "✖"), "NO_DATA": ("#8b98a5", "○")}
+
+
+def status_label(status: str) -> str:
+    """Statut de contrôle : couleur + icône + texte (jamais la couleur seule)."""
+    color, icon = _STATUS_ICON.get(status, ("#8b98a5", "?"))
+    return '<span class="cs-badge" style="color:%s;border-color:%s">%s %s</span>' % (color, color, icon, html.escape(str(status)))
