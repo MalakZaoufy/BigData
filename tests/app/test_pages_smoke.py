@@ -156,3 +156,100 @@ def test_surveillance_down(monkeypatch):
     monkeypatch.setattr(postgres, "fetch_monitoring_history", lambda c, s="", days=30: Result(error="down"))
     at = run("6_surveillance.py")
     assert not at.exception and "AUCUNE DONNÉE" in " ".join(m.value for m in at.markdown)
+
+
+# ---------- OLAP ----------
+def _cube():
+    rows = []
+    for cat in ("Large Cap", "Memecoin"):
+        for sess in ("Asie", "Europe"):
+            for risk in ("Normal", "Suspicion Pump & Dump"):
+                rows.append(dict(categorie=cat, session=sess, niveau_risque=risk, g1=0, g2=0, g3=0, fenetres=100, alertes=5 if risk != "Normal" else 0, vol_realisee=0.001, vol_predite=0.0011))
+    rows.append(dict(categorie="TOUS", session="TOUS", niveau_risque="TOUS", g1=1, g2=1, g3=1, fenetres=400, alertes=10, vol_realisee=0.001, vol_predite=0.001))
+    return pd.DataFrame(rows)
+
+
+def _patch_olap(monkeypatch, down=False):
+    err = Result(error="down")
+    monkeypatch.setattr(postgres, "fetch_olap_cube", lambda oos_only=True: err if down else live(_cube()))
+    monkeypatch.setattr(postgres, "fetch_olap_rollup", lambda oos_only=True: err if down else live(pd.DataFrame([dict(categorie="Memecoin", actif="PEPEUSDT", g1=0, g2=0, volume_usdt=1e6, vol_realisee=0.001, alertes=3, fenetres=50)])))
+    monkeypatch.setattr(postgres, "fetch_olap_rank", lambda oos_only=True, top=10: err if down else live(pd.DataFrame([dict(rang=1, symbol="PEPEUSDT", category="Memecoin", market_session="Asie", fenetres=50, alertes=3, pct_alertes=6.0, score_moyen=0.2)])))
+    monkeypatch.setattr(postgres, "fetch_olap_layers", lambda: err if down else live(pd.DataFrame([dict(layer_source="batch", fenetres=10, alertes=1, score_moyen=0.1, debut=pd.Timestamp("2026-01-01"), fin=pd.Timestamp("2026-12-03")),
+                                                                                                    dict(layer_source="speed", fenetres=5, alertes=1, score_moyen=0.3, debut=pd.Timestamp("2026-12-03"), fin=pd.Timestamp("2026-12-13"))])))
+
+
+def test_olap_live_and_title_mentions_out_of_sample(monkeypatch):
+    _patch_olap(monkeypatch)
+    at = run("4_analyse_olap.py")
+    assert not at.exception
+    text = " ".join(m.value for m in at.markdown) + " ".join(t.value for t in at.title) + " ".join(s.value for s in at.subheader)
+    assert "hors échantillon" in text
+
+
+def test_olap_down(monkeypatch):
+    _patch_olap(monkeypatch, down=True)
+    assert not run("4_analyse_olap.py").exception
+
+
+# ---------- Modèles ML ----------
+def _patch_ml(monkeypatch, down=False):
+    from app.data import mlflow_client
+    err = Result(error="down")
+    exps = pd.DataFrame([dict(experiment_id="2", name="cryptosentinel-pump-dump"), dict(experiment_id="3", name="cryptosentinel-volatility")])
+    runs = pd.DataFrame([
+        {"run_id": "r1" * 16, "status": "FINISHED", "start_time": pd.Timestamp("2026-12-06", tz="UTC"), "run_name": "pump_dump_random_forest", "m.pr_auc": 0.424242, "m.cv_pr_auc": 0.6, "m.test_real_pr_auc": 0.2,
+         "m.test_real_precision": 0.13, "m.test_real_recall": 0.88, "m.real_precision_at_0.3": 0.1, "m.real_precision_at_0.5": 0.12, "m.real_recall_at_0.3": 0.9, "m.real_recall_at_0.5": 0.8},
+        {"run_id": "r2" * 16, "status": "FINISHED", "start_time": pd.Timestamp("2026-12-06", tz="UTC"), "run_name": "pump_dump_gbt", "m.pr_auc": 0.3, "m.cv_pr_auc": 0.7, "m.test_real_pr_auc": 0.28},
+        {"run_id": "r3" * 16, "status": "FAILED", "start_time": pd.Timestamp("2026-12-05", tz="UTC"), "run_name": "old", "m.pr_auc": float("nan")}])
+    reg = pd.DataFrame([dict(model="cryptosentinel_pump_dump", version="1", stage="Production", run_id="r1" * 16, created=pd.Timestamp("2026-12-03", tz="UTC"))])
+    monkeypatch.setattr(mlflow_client, "fetch_experiments", lambda: err if down else live(exps))
+    monkeypatch.setattr(mlflow_client, "fetch_runs", lambda eid: err if down else live(runs))
+    monkeypatch.setattr(mlflow_client, "fetch_registry", lambda: err if down else live(reg))
+    monkeypatch.setattr(mlflow_client, "fetch_feature_importance", lambda rid: err if down else live(pd.DataFrame({"feature": ["return_15m"], "importance": [0.35]})))
+
+
+def test_ml_numbers_come_from_source(monkeypatch):
+    _patch_ml(monkeypatch)
+    at = run("5_modeles_ml.py")
+    assert not at.exception
+    shown = " ".join(str(df.value.to_string()) for df in at.dataframe) + " ".join(m.value for m in at.metric)
+    assert "0.4242" in shown                      # pr_auc de la source factice, jamais une constante de la page
+    assert "embargo" in " ".join(m.value for m in at.markdown).lower()
+
+
+def test_ml_down(monkeypatch):
+    _patch_ml(monkeypatch, down=True)
+    at = run("5_modeles_ml.py")
+    assert not at.exception and "AUCUNE DONNÉE" in " ".join(m.value for m in at.markdown)
+
+
+# ---------- Gouvernance ----------
+def _patch_gov(monkeypatch, down=False, dev_preview=True):
+    from app.data import marquez_client
+    err = Result(error="down")
+    gx = pd.DataFrame([dict(run_ts_utc=pd.Timestamp("2026-12-13 15:32"), suite_name="suite_orderbook", evaluated_expectations=5, successful_expectations=5, unsuccessful_expectations=0, success_percent=100.0, success=True,
+                            source_file="dev_preview" if dev_preview else "gx_run.json")])
+    monkeypatch.setattr(postgres, "fetch_gx_quality", lambda: err if down else live(gx))
+    monkeypatch.setattr(marquez_client, "fetch_namespaces", lambda: err)
+    monkeypatch.setattr(marquez_client, "fetch_datasets", lambda ns: err)
+    monkeypatch.setattr(marquez_client, "fetch_jobs", lambda ns: err)
+    monkeypatch.setattr(marquez_client, "fetch_lineage", lambda n, d=5: err)
+    monkeypatch.setattr(delta_reader, "fetch_gdpr_aggregates", lambda p: err)
+
+
+def test_governance_flags_dev_preview(monkeypatch):
+    _patch_gov(monkeypatch)
+    at = run("7_gouvernance.py")
+    assert not at.exception
+    assert any("aperçu" in w.value for w in at.warning)
+
+
+def test_governance_real_gx_not_flagged(monkeypatch):
+    _patch_gov(monkeypatch, dev_preview=False)
+    at = run("7_gouvernance.py")
+    assert not at.exception and not any("aperçu" in w.value for w in at.warning)
+
+
+def test_governance_everything_down(monkeypatch):
+    _patch_gov(monkeypatch, down=True)
+    assert not run("7_gouvernance.py").exception
