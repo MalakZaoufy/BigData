@@ -1,4 +1,4 @@
-1_vue_ensemble | h1="🧭 Vue d'ensemble" | exceptions=0 | bandeaux=['● EN DIRECT · mis à jour à 20:30:44']
+1_vue_ensemble | h1="🧭 Vue d'ensemble" | exceptions=0 | bandeaux=['● EN DIRECT · mis à jour à 20:35:03', '◐ DONNÉES DU 2026-12-20 20:08 UTC (source hors ligne)', '◐ DONNÉES DU 2026-12-20 20:08 UTC (source hors ligne)']
 2_marche_direct | h1='📈 Marché en direct' | exceptions=0 | bandeaux=['◐ DONNÉES DU 2026-12-20 20:08 UTC (source hors ligne) · dernière donné', '◐ DONNÉES DU 2026-12-20 20:08 UTC (source hors ligne) · dernière donné']
 3_alertes | h1='🚨 Alertes' | exceptions=0 | bandeaux=['◐ DONNÉES DU 2026-12-20 20:08 UTC (source hors ligne) · dernière donné', '◐ DONNÉES DU 2026-12-20 20:08 UTC (source hors ligne)']
 4_analyse_olap | h1='🧊 Analyse OLAP · schéma en étoile Gold' | exceptions=0 | bandeaux=['◐ DONNÉES DU 2026-12-20 20:08 UTC (source hors ligne)', '◐ DONNÉES DU 2026-12-20 20:08 UTC (source hors ligne)', '◐ DONNÉES DU 2026-12-20 20:08 UTC (source hors ligne)']

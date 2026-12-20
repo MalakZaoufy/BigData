@@ -120,6 +120,9 @@ def capture_all(out_dir: Path, targets: Optional[List[Callable]] = None, forbidd
         if r.source != "live" or r.data is None or not r.name:
             print("  ignoré  %-45s (%s)" % (r.name or "?", r.source))
             return
+        if isinstance(r.data, pd.DataFrame) and r.data.empty:
+            print("  ignoré  %-45s (vide : l'instantané existant est conservé)" % r.name)
+            return
         data = r.data.head(max_rows) if isinstance(r.data, pd.DataFrame) else r.data
         assert_clean(data, forbidden)
         snapshot.save(r.name, data, r.as_of or datetime.now(timezone.utc), data_ts=r.data_ts)

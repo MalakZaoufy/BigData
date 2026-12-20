@@ -1,9 +1,8 @@
-Vérification des pages — stack ÉTEINTE — 2026-12-20 20:32:47 UTC
+Vérification des pages — stack ÉTEINTE — 2026-12-20 20:34:47 UTC
 Cibles : postgres=localhost:5432 mlflow=http://localhost:5050 marquez=http://localhost:5001 minio=http://localhost:9000 kafka=localhost:29092 (aucun identifiant affiché)
 
-[OK] 1_vue_ensemble (7.2 s) — 5 éléments markdown, 3 tableaux, 3 métriques
-   bandeau  EN DIRECT: EN DIRECT · mis à jour à 20:32:47
-   bandeau  EN DIRECT: EN DIRECT · mis à jour à 20:32:48
+[OK] 1_vue_ensemble (7.1 s) — 5 éléments markdown, 3 tableaux, 3 métriques
+   bandeau  EN DIRECT: EN DIRECT · mis à jour à 20:34:47
    bandeau  INSTANTANÉ: DONNÉES DU 2026-12-20 20:08 UTC (source hors ligne)
 
 [OK] 2_marche_direct (0.2 s) — 9 éléments markdown, 0 tableaux, 0 métriques

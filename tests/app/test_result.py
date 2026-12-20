@@ -102,3 +102,11 @@ def test_error_message_is_single_line_without_ansi(tmp_path, monkeypatch):
 
     r = with_fallback("zz", boom)
     assert "\x1b" not in r.error and "\n" not in r.error and "Error performing GET" in r.error
+
+
+def test_snapshot_name_cannot_escape_directory(tmp_path, monkeypatch):
+    d = tmp_path / "snaps"
+    monkeypatch.setenv("SNAPSHOT_DIR", str(d))
+    p = snapshot.save("../../evil/../x", {"a": 1}, datetime(2026, 12, 1, tzinfo=timezone.utc))
+    assert p.resolve().parent == d.resolve()
+    assert not (tmp_path / "evil").exists() and snapshot.load("../../evil/../x")[0] == {"a": 1}

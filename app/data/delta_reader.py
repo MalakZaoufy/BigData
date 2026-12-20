@@ -67,6 +67,7 @@ def fetch_layer_volumes() -> Result:
     """Volumes par couche (une ligne par table de LAYERS) ; une table absente donne rows = NaN."""
     def live():
         rows = []
+        last_error: Optional[Exception] = None
         for label, path in LAYERS:
             try:
                 t = _table(path)
@@ -74,8 +75,11 @@ def fetch_layer_volumes() -> Result:
                 rows.append({"couche": label, "table": path, "lignes": int(acts["num_records"].sum()), "version": t.version(), "fichiers": int(len(acts))})
             except PermissionError:
                 raise
-            except Exception:  # noqa: BLE001 - table absente : visible dans l'UI
+            except Exception as exc:  # noqa: BLE001 - table absente : visible dans l'UI
+                last_error = exc
                 rows.append({"couche": label, "table": path, "lignes": float("nan"), "version": float("nan"), "fichiers": float("nan")})
+        if last_error is not None and len(rows) == sum(1 for r in rows if pd.isna(r["lignes"])):
+            raise last_error  # aucune table lisible : MinIO est injoignable, pas « 8 tables absentes » -> repli instantané
         return pd.DataFrame(rows)
     return with_fallback("layer_volumes", live, timeout_s=15)
 

@@ -73,3 +73,11 @@ def test_sampling_limits_rows(tmp_path, monkeypatch):
     big = pd.DataFrame({"a": range(12000)})
     capture_all(tmp_path, targets=[lambda: Result(data=big, source="live", as_of=NOW, name="big")], forbidden=[], max_rows=5000)
     assert len(snapshot.load("big")[0]) == 5000
+
+
+def test_empty_live_frame_does_not_overwrite_good_snapshot(tmp_path, monkeypatch):
+    monkeypatch.setenv("SNAPSHOT_DIR", str(tmp_path))
+    snapshot.save("lw", pd.DataFrame({"a": [1, 2]}), NOW)
+    empty = Result(data=pd.DataFrame({"a": []}), source="live", as_of=NOW, name="lw")
+    assert capture_all(tmp_path, targets=[lambda: empty], forbidden=[]) == {}
+    assert len(snapshot.load("lw")[0]) == 2

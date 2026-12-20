@@ -133,3 +133,35 @@ def test_probe_services_marks_down(monkeypatch):
 def test_delta_options_have_short_timeouts_and_no_retries():
     o = delta_reader._options()
     assert o["connect_timeout"] and o["timeout"] and o["max_retries"] == "0"   # MinIO éteint : échec en < 1 s, pas 20 s
+
+
+def test_layer_volumes_all_tables_failing_is_not_live(monkeypatch, tmp_path):
+    monkeypatch.setenv("SNAPSHOT_DIR", str(tmp_path))
+
+    def boom(path):
+        raise OSError("MinIO éteint")
+
+    monkeypatch.setattr(delta_reader, "_table", boom)
+    r = delta_reader.fetch_layer_volumes()
+    assert r.source == "empty" and "MinIO" in r.error      # jamais un « live » rempli de n/a
+
+
+def test_layer_volumes_one_missing_table_stays_live(monkeypatch, tmp_path):
+    monkeypatch.setenv("SNAPSHOT_DIR", str(tmp_path))
+    import pyarrow as pa
+
+    class T:
+        def get_add_actions(self, flatten=True):
+            return pa.table({"num_records": [5, 7]})
+
+        def version(self):
+            return 3
+
+    def table(path):
+        if path == "gold/ml_training_set":
+            raise OSError("absente")
+        return T()
+
+    monkeypatch.setattr(delta_reader, "_table", table)
+    r = delta_reader.fetch_layer_volumes()
+    assert r.source == "live" and r.data["lignes"].isna().sum() == 1 and (r.data["lignes"].dropna() == 12).all()
