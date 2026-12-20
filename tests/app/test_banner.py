@@ -34,3 +34,18 @@ def test_risk_badge_has_text_and_escapes():
 def test_limit_note_has_source():
     h = limit_note_html("latency")
     assert "31 à 63 s" in h and "m2_metrics_source.md" in h
+
+
+def test_live_but_stale_data_is_flagged():
+    from datetime import timedelta
+    now = datetime(2026, 12, 20, 9, 5, 7, tzinfo=timezone.utc)
+    r = Result(data=1, source="live", as_of=now, data_ts=now - timedelta(days=7))
+    h = banner_html(r)
+    assert "EN DIRECT" in h and "ancienne" in h and "2026-12-13" in h
+
+
+def test_live_fresh_data_not_flagged():
+    from datetime import timedelta
+    now = datetime(2026, 12, 20, 9, 5, 7, tzinfo=timezone.utc)
+    h = banner_html(Result(data=1, source="live", as_of=now, data_ts=now - timedelta(minutes=2)))
+    assert "ancienne" not in h

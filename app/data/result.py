@@ -13,6 +13,7 @@ class Result:
     source: Literal["live", "snapshot", "empty"] = "empty"
     as_of: Optional[datetime] = None
     error: Optional[str] = None
+    data_ts: Optional[datetime] = None  # horodatage de la donnée la plus récente (≠ as_of : moment de lecture)
 
 
 def _run_with_timeout(fn: Callable[[], Any], timeout_s: float) -> Any:
