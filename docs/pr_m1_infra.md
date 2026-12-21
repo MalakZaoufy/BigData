@@ -39,5 +39,3 @@ docker exec cs-kafka /opt/kafka/bin/kafka-get-offsets.sh --bootstrap-server kafk
 * **Python 3.8** dans l'image Spark (Ubuntu 20.04) : à garder en tête pour les dépendances.
 * Des messages de test (`{"probe": 1}`...) ont été injectés dans `binance.trades.raw` pendant le diagnostic :
   ils sont rejetés en quarantaine (`invalid_symbol`), ce qui valide aussi ton contrôle qualité.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
